@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://roboverify.github.io/static/img/overview_poster.png">
   <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="static/css/style.css?v=20261201k">
+  <link rel="stylesheet" href="static/css/style.css?v=20261201l">
 </head>
 <body>
 
@@ -106,8 +106,10 @@
   <p class="cap">Recovery success on the 520 failures of TakeOver-520; API cost per episode at list prices, by simulation suite.</p>
 
   <h3>A recovery is a long chain of decisions</h3>
-  <p>Robot control differs from typical language and coding tasks in that the agent cannot plan to the end. The outcome of each motion depends on contacts and dynamics that it cannot predict, so it acts in short chunks, observes the result, and decides again. A single faulty decision, such as closing the gripper on nothing or knocking a block off a tower, can end the episode.</p>
-  <div class="fig rv-in">
+  <p>Robot control differs from typical language and coding tasks in that the agent cannot plan to the end. The outcome of each motion depends on contacts and dynamics that it cannot predict, so it acts in short chunks, observes the result, and decides again. Over these many decisions, errors hurt a recovery in two ways.</p>
+
+  <div class="mode"><span class="mk">1</span><div><b>One faulty step ends it.</b> A single bad decision, such as closing the gripper on nothing or knocking a block off a tower, can end the episode.</div></div>
+  <div class="fig rv-in" style="margin-top:20px">
     <svg viewBox="0 0 1000 270" role="img" aria-label="A recovery as a chain of rounds: one faulty round ends the cheaper model's recovery">
       <text x="595" y="24" text-anchor="middle" font-size="15" fill="#6b6b6b">one recovery = many rounds of observe → decide → act</text>
       <path d="M250,40 L250,34 L940,34 L940,40" fill="none" stroke="#c9c9c9" stroke-width="1.5"/>
@@ -125,7 +127,30 @@
       <text x="580" y="256" text-anchor="middle" font-size="14" fill="#6b6b6b">more likely to get each decision right, and the advantage adds up over the rounds</text>
     </svg>
   </div>
-  <p class="takeaway">Task success requires every decision along the way to be sound.</p>
+
+  <div class="mode" style="margin-top:64px"><span class="mk">2</span><div><b>Small errors compound.</b> In closed loop, each slightly imprecise decision leaves the robot in a slightly worse state, from which later decisions are harder, until the recovery drifts out of reach.</div></div>
+  <div class="fig rv-in" style="margin-top:20px">
+    <svg viewBox="0 0 1000 290" role="img" aria-label="Small errors accumulate: the cheaper model drifts away from the path round by round until the recovery is out of reach, while the frontier agent stays on track">
+      <rect x="236" y="18" width="736" height="77" fill="#fdeeef"/>
+      <line x1="236" x2="972" y1="95" y2="95" stroke="#e8a3ab" stroke-width="1.5"/>
+      <text x="246" y="40" font-size="13.5" font-weight="700" fill="#c8293a">out of reach: the subgoal can no longer be completed</text>
+      <line x1="236" x2="972" y1="165" y2="165" stroke="#c9c9c9" stroke-width="1.5" stroke-dasharray="6 6"/>
+      <text x="972" y="189" text-anchor="end" font-size="13" fill="#9a9a9a">on track to the subgoal</text>
+      <polyline points="250,165 310,162 370,157 430,152 490,146 550,139 610,131 670,121 730,109 790,95" fill="none" stroke="#bdbdbd" stroke-width="2.2"/>
+      <polyline points="250,95 310,83 370,73" fill="none" stroke="#e4e4e4" stroke-width="2" stroke-dasharray="4 5"/>
+      <polyline points="250,165 310,159 370,164 430,157 490,162 550,160 610,165 670,158 730,163 790,160 850,164 910,165" fill="none" stroke="#9a9a9a" stroke-width="2.2"/>
+      <g class="beat"><circle class="k" cx="250" cy="165" r="11" fill="#fff" stroke="#7a7a7a" stroke-width="3" style="animation-delay:0.00s"/><circle class="k" cx="310" cy="162" r="11" fill="#fff" stroke="#7a7a7a" stroke-width="3" style="animation-delay:0.28s"/><circle class="k" cx="370" cy="157" r="11" fill="#fff" stroke="#7a7a7a" stroke-width="3" style="animation-delay:0.56s"/><circle class="k" cx="430" cy="152" r="11" fill="#fff" stroke="#7a7a7a" stroke-width="3" style="animation-delay:0.84s"/><circle class="k" cx="490" cy="146" r="11" fill="#fff" stroke="#7a7a7a" stroke-width="3" style="animation-delay:1.12s"/><circle class="k" cx="550" cy="139" r="11" fill="#fff" stroke="#7a7a7a" stroke-width="3" style="animation-delay:1.40s"/><circle class="k" cx="610" cy="131" r="11" fill="#fff" stroke="#7a7a7a" stroke-width="3" style="animation-delay:1.68s"/><circle class="k" cx="670" cy="121" r="11" fill="#fff" stroke="#7a7a7a" stroke-width="3" style="animation-delay:1.96s"/><circle class="k" cx="730" cy="109" r="11" fill="#fff" stroke="#7a7a7a" stroke-width="3" style="animation-delay:2.24s"/><circle cx="790" cy="95" r="11" fill="#fff" stroke="#d6d6d6" stroke-width="2" stroke-dasharray="3 3"/><circle cx="850" cy="83" r="11" fill="#fff" stroke="#d6d6d6" stroke-width="2" stroke-dasharray="3 3"/><circle cx="910" cy="73" r="11" fill="#fff" stroke="#d6d6d6" stroke-width="2" stroke-dasharray="3 3"/></g>
+      <g class="beat"><circle class="k" cx="250" cy="165" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:0.00s"/><circle class="k" cx="310" cy="159" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:0.28s"/><circle class="k" cx="370" cy="164" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:0.56s"/><circle class="k" cx="430" cy="157" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:0.84s"/><circle class="k" cx="490" cy="162" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:1.12s"/><circle class="k" cx="550" cy="160" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:1.40s"/><circle class="k" cx="610" cy="165" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:1.68s"/><circle class="k" cx="670" cy="158" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:1.96s"/><circle class="k" cx="730" cy="163" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:2.24s"/><circle class="k" cx="790" cy="160" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:2.52s"/><circle class="k" cx="850" cy="164" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:2.80s"/><circle class="k" cx="910" cy="165" r="11" fill="#fff" stroke="#3d3d3d" stroke-width="3" style="animation-delay:3.08s"/></g>
+      <g class="blink"><circle cx="962" cy="73" r="16" fill="#c8293a"/><text x="962" y="79" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">✗</text></g>
+      <circle cx="962" cy="165" r="16" fill="#2e9d5b"/><text x="962" y="171" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">✓</text>
+      <text x="20" y="92" font-size="18" font-weight="700" fill="#7a7a7a">DeepSeek-V4.1-Flash</text>
+      <text x="20" y="114" font-size="14" fill="#6b6b6b">each step slightly off</text>
+      <text x="20" y="190" font-size="18" font-weight="700" fill="#3d3d3d">GPT-6 Astra</text>
+      <text x="20" y="212" font-size="14" fill="#6b6b6b">small slips, corrected</text>
+      <text x="604" y="272" text-anchor="middle" font-size="14" font-weight="700" fill="#c8293a">small errors compound until the recovery drifts out of reach</text>
+    </svg>
+  </div>
+  <p class="takeaway">Task success requires every decision along the way to be sound: one bad step can end a recovery, and many slightly-off steps add up.</p>
 </section>
 
 <!-- ================= 02 INSIGHT ================= -->
@@ -137,7 +162,7 @@
   <h3>Small differences per decision compound</h3>
   <div class="two wide">
     <div>
-      <p>If a round is reliable with probability <i>q</i>, a recovery that needs <i>n</i> rounds succeeds with probability</p>
+      <p>Both failure modes make the reliability of each round the quantity that matters. If a round is reliable with probability <i>q</i>, a recovery that needs <i>n</i> rounds succeeds with probability</p>
       <div class="eq">P<sub>succ</sub>(n) = q<sup>n</sup></div>
       <p>A model that is right in 94% of rounds and one that is right in 98% look alike on a single decision. Over twenty rounds, one succeeds 29% of the time and the other 67%. A frontier agent is not necessarily able to do more; it is simply more likely to get each decision right.</p>
     </div>

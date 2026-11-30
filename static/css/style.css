@@ -93,6 +93,11 @@ h4 { font-size: 16px; margin: 0 0 4px; color: var(--ink); }
 .takeaway { margin-top: 72px; margin-bottom: 0; padding: 2px 0 2px 22px; border-left: 3px solid var(--red); font-size: 19px; line-height: 1.5; font-weight: 600; color: var(--ink); letter-spacing: -.005em; }
 #abstract p { color: #3a3a3a; }
 
+/* ---------- numbered failure modes ---------- */
+.mode { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; margin-top: 36px; }
+.mode .mk { width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+.mode b { color: var(--ink); }
+
 /* ---------- stat rows ---------- */
 .stats { display: grid; gap: 36px; margin-top: 44px; margin-bottom: 0; align-items: start; }
 .stats.s2 { grid-template-columns: repeat(2, 1fr); }
