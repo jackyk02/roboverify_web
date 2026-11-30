@@ -1,50 +1,93 @@
-// RoboVerify project page: reveal-on-scroll, count-up numbers, bar charts, lazy autoplay videos, gallery tabs, BibTeX copy
+// RoboVerify project page: ambient diagram motion, hover highlights, interactive compounding plot,
+// bar charts, simulation gallery, lazy autoplay videos, reveal-on-scroll, BibTeX copy
 (() => {
-  const C = { ds: '#a9a9a9', rv: '#c8293a', as: '#3d3d3d', ink: '#1a1a1a', mut: '#6b6b6b', grid: '#dcdcdc' };
-  const ease = t => 1 - Math.pow(1 - t, 3);
+  const C = { ds: '#a9a9a9', dsd: '#7a7a7a', rv: '#c8293a', as: '#3d3d3d', ink: '#1a1a1a', mut: '#6b6b6b', grid: '#e2e2e2', green: '#2e9d5b' };
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 
-  // ---------- count-up (like the claim cards in the video) ----------
-  function countUp(el) {
-    const to = parseFloat(el.dataset.to), dec = +el.dataset.dec || 0, t0 = performance.now(), D = 1400;
-    const step = now => {
-      const p = Math.min(1, (now - t0) / D);
-      el.textContent = (to * ease(p)).toFixed(dec);
-      if (p < 1) requestAnimationFrame(step);
+  // ---------- chain of rounds (why section): drawn once, a soft wave runs along it ----------
+  const xs = Array.from({ length: 12 }, (_, i) => 250 + i * 60);
+  const cs = document.getElementById('chain-single'), cr = document.getElementById('chain-rv');
+  if (cs) xs.forEach((x, i) => {
+    if (i < 6) el('circle', { class: 'k', cx: x, cy: 98, r: 13, fill: '#fff', stroke: C.dsd, 'stroke-width': 3, style: `animation-delay:${i * 0.28}s` }, cs);
+    else if (i === 6) { const g = el('g', { class: 'blink' }, cs); el('circle', { cx: x, cy: 98, r: 16, fill: C.rv }, g); const t = el('text', { x, y: 104, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: '#fff' }, g); t.textContent = '✗'; }
+    else el('circle', { cx: x, cy: 98, r: 11, fill: '#fff', stroke: '#e4e4e4', 'stroke-width': 2, 'stroke-dasharray': '3 3' }, cs);
+  });
+  if (cr) xs.forEach((x, i) => el('circle', { class: 'k', cx: x, cy: 206, r: 13, fill: '#fff', stroke: C.rv, 'stroke-width': 3, style: `animation-delay:${i * 0.28}s` }, cr));
+
+  // ---------- hover / tap highlights on the round diagram ----------
+  document.querySelectorAll('.hl-fig').forEach(fig => {
+    const cap = fig.querySelector('.figcap'), txt = JSON.parse(fig.querySelector('script[type="application/json"]').textContent);
+    const def = cap.dataset.default; cap.innerHTML = def;
+    const grps = fig.querySelectorAll('[data-grp]'), btns = fig.querySelectorAll('.chips button');
+    let sticky = null;
+    const show = g => {
+      grps.forEach(e => e.classList.toggle('dimmed', !!g && !e.dataset.grp.split(' ').includes(g)));
+      btns.forEach(b => b.classList.toggle('on', b.dataset.g === g));
+      cap.innerHTML = g ? txt[g] : def;
     };
-    requestAnimationFrame(step);
+    btns.forEach(b => {
+      b.addEventListener('mouseenter', () => show(b.dataset.g));
+      b.addEventListener('mouseleave', () => show(sticky));
+      b.addEventListener('click', () => { sticky = sticky === b.dataset.g ? null : b.dataset.g; show(sticky); });
+    });
+  });
+
+  // ---------- interactive compounding plot ----------
+  const cp = document.getElementById('compound-plot');
+  if (cp) {
+    const W = 520, H = 300, L = 46, R = 14, T = 14, B = 40, N = 40;
+    const X = n => L + (W - L - R) * (n - 1) / (N - 1), Y = v => T + (H - T - B) * (1 - v);
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Task success versus number of rounds' }, cp);
+    for (let v = 0; v <= 1.0001; v += 0.25) {
+      el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: C.grid, 'stroke-width': v ? 1 : 1.6 }, svg);
+      const t = el('text', { x: L - 8, y: Y(v) + 5, 'text-anchor': 'end', 'font-size': 13, fill: C.mut }, svg); t.textContent = Math.round(v * 100) + '%';
+    }
+    [1, 10, 20, 30, 40].forEach(n => { const t = el('text', { x: X(n), y: H - B + 22, 'text-anchor': 'middle', 'font-size': 13, fill: C.mut }, svg); t.textContent = n; });
+    const xl = el('text', { x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 13.5, fill: C.mut }, svg); xl.textContent = 'rounds per recovery, n';
+    const curve = q => { let d = ''; for (let n = 1; n <= N; n++) d += (n === 1 ? 'M' : 'L') + X(n).toFixed(1) + ',' + Y(Math.pow(q, n)).toFixed(1); return d; };
+    el('path', { d: curve(0.943), fill: 'none', stroke: C.dsd, 'stroke-width': 3 }, svg);
+    el('path', { d: curve(0.983), fill: 'none', stroke: C.rv, 'stroke-width': 3.5 }, svg);
+    const guide = el('line', { y1: T, y2: H - B, stroke: '#bdbdbd', 'stroke-dasharray': '4 4' }, svg);
+    const d1 = el('circle', { r: 6.5, fill: C.dsd }, svg), d2 = el('circle', { r: 7, fill: C.rv }, svg);
+    const s = document.getElementById('nslider'), nv = document.getElementById('nval'), rs = document.getElementById('rs'), rr = document.getElementById('rr');
+    const upd = () => {
+      const n = +s.value, a = Math.pow(0.943, n), b = Math.pow(0.983, n);
+      guide.setAttribute('x1', X(n)); guide.setAttribute('x2', X(n));
+      d1.setAttribute('cx', X(n)); d1.setAttribute('cy', Y(a)); d2.setAttribute('cx', X(n)); d2.setAttribute('cy', Y(b));
+      nv.textContent = n; rs.textContent = Math.round(a * 100) + '%'; rr.textContent = Math.round(b * 100) + '%';
+    };
+    s.addEventListener('input', upd); upd();
   }
 
   // ---------- bar charts ----------
   const SUITES = [
-    { name: 'RoboDojo', gap: '85% of the gap closed', v: [25.0, 50.5, 55.0], c: ['$0.19', '$1.09', '$11.18'], x: '10.3× cheaper' },
-    { name: 'RoboCasa', gap: '83% of the gap closed', v: [9.4, 33.3, 38.3], c: ['$0.25', '$1.69', '$13.76'], x: '8.1× cheaper' },
-    { name: 'PolaRiS', gap: '80% of the gap closed', v: [25.8, 56.7, 64.2], c: ['$0.14', '$0.87', '$6.45'], x: '7.4× cheaper' },
+    { name: 'RoboDojo', v: [25.0, 50.5, 55.0], c: ['$0.19', '$1.09', '$11.18'], gap: '85% of the gap · 10.3× cheaper' },
+    { name: 'RoboCasa', v: [9.4, 33.3, 38.3], c: ['$0.25', '$1.69', '$13.76'], gap: '83% of the gap · 8.1× cheaper' },
+    { name: 'PolaRiS', v: [25.8, 56.7, 64.2], c: ['$0.14', '$0.87', '$6.45'], gap: '80% of the gap · 7.4× cheaper' },
   ];
-  function bars(vals, labels, sub, opts = {}) {
-    const W = opts.W || 320, H = opts.H || 250, top = 30, bot = opts.bot || 54, max = opts.max || 70;
-    const n = vals.length, gw = (W - 20) / n, bw = Math.min(64, gw * 0.62);
+  function bars(vals, costs) {
+    const W = 320, H = 250, top = 28, bot = 52, max = 70, gw = (W - 20) / 3, bw = 62;
     const y = v => top + (H - top - bot) * (1 - v / max);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
     for (let g = 0; g <= max; g += 20) s += `<line x1="10" x2="${W - 10}" y1="${y(g)}" y2="${y(g)}" stroke="${C.grid}" stroke-width="${g ? 1 : 1.6}"/>`;
     vals.forEach((v, i) => {
-      const cx = 10 + gw * (i + 0.5), col = opts.cols ? opts.cols[i] : [C.ds, C.rv, C.as][i];
-      s += `<rect class="bar" x="${cx - bw / 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="6" fill="${col}" style="transition-delay:${i * 0.18}s"/>`;
-      s += `<text x="${cx}" y="${y(v) - 8}" text-anchor="middle" font-size="17" font-weight="700" fill="${i === 1 && !opts.cols ? C.rv : C.ink}">${v.toFixed(1)}%</text>`;
-      if (labels) s += `<text x="${cx}" y="${H - bot + 22}" text-anchor="middle" font-size="15" font-weight="${i === 1 ? 700 : 400}" fill="${i === 1 ? C.rv : C.mut}">${labels[i]}</text>`;
-      if (sub) s += `<text x="${cx}" y="${H - bot + 42}" text-anchor="middle" font-size="12.5" fill="${C.mut}">${sub[i]}</text>`;
+      const cx = 10 + gw * (i + 0.5), col = [C.ds, C.rv, C.as][i];
+      s += `<rect class="bar" x="${cx - bw / 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="4" fill="${col}" style="transition-delay:${i * 0.15}s"/>`;
+      s += `<text x="${cx}" y="${y(v) - 8}" text-anchor="middle" font-size="17" font-weight="700" fill="${i === 1 ? C.rv : C.ink}">${v.toFixed(1)}%</text>`;
+      s += `<text x="${cx}" y="${H - bot + 22}" text-anchor="middle" font-size="15" font-weight="${i === 1 ? 700 : 400}" fill="${i === 1 ? C.rv : C.mut}">${costs[i]}</text>`;
+      s += `<text x="${cx}" y="${H - bot + 40}" text-anchor="middle" font-size="12" fill="${C.mut}">per episode</text>`;
     });
     return s + '</svg>';
   }
   const charts = document.getElementById('charts');
-  if (charts) charts.innerHTML = SUITES.map(s =>
-    `<div class="chart rv-in"><h4>${s.name}</h4><div class="gap">${s.gap} · ${s.x}</div>` +
-    bars(s.v, s.c, ['per episode', 'per episode', 'per episode']) + '</div>').join('');
+  if (charts) charts.innerHTML = SUITES.map(s => `<div class="chart rv-in"><h4>${s.name}</h4><div class="gap">${s.gap}</div>${bars(s.v, s.c)}</div>`).join('');
 
   const real = document.getElementById('realchart');
   if (real) {
     const T = ['Build roof', 'Fold cloth', 'Tidy into basket', 'All'];
     const V = { ds: [25.0, 12.5, 25.0, 20.8], rv: [62.5, 87.5, 75.0, 75.0], as: [75.0, 100.0, 62.5, 79.2] };
-    const W = 520, H = 270, top = 26, bot = 40, max = 100, gw = (W - 20) / 4, bw = 30;
+    const W = 520, H = 270, top = 24, bot = 40, max = 100, gw = (W - 20) / 4, bw = 30;
     const y = v => top + (H - top - bot) * (1 - v / max);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
     for (let g = 0; g <= max; g += 25) s += `<line x1="10" x2="${W - 10}" y1="${y(g)}" y2="${y(g)}" stroke="${C.grid}" stroke-width="${g ? 1 : 1.6}"/>`;
@@ -52,13 +95,27 @@
       const cx = 10 + gw * (j + 0.5);
       ['ds', 'rv', 'as'].forEach((m, i) => {
         const v = V[m][j], x = cx + (i - 1) * (bw + 5);
-        s += `<rect class="bar" x="${x - bw / 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="4" fill="${C[m]}" style="transition-delay:${j * 0.12 + i * 0.1}s"/>`;
+        s += `<rect class="bar" x="${x - bw / 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="3" fill="${C[m]}" style="transition-delay:${j * 0.1 + i * 0.08}s"/>`;
         if (m === 'rv') s += `<text x="${x}" y="${y(v) - 6}" text-anchor="middle" font-size="13" font-weight="700" fill="${C.rv}">${v.toFixed(1)}</text>`;
       });
       s += `<text x="${cx}" y="${H - bot + 24}" text-anchor="middle" font-size="14.5" font-weight="${j === 3 ? 700 : 400}" fill="${C.ink}">${t}</text>`;
     });
     real.innerHTML = s + '</svg>';
-    real.closest('figure').classList.add('rv-in');
+  }
+
+  const abl = document.getElementById('ablation');
+  if (abl) {
+    const rows = [['RoboVerify', 44.2, C.rv], ['no geometric check table', 32.5, '#e0959d'], ['no verification (random pick)', 20.0, C.ds], ['single sample', 17.5, C.dsd]];
+    const W = 520, rh = 46, L = 210, max = 50, H = rows.length * rh + 26;
+    const x = v => L + (W - L - 50) * v / max;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+    rows.forEach(([n, v, col], i) => {
+      const yy = 8 + i * rh;
+      s += `<text x="${L - 12}" y="${yy + 22}" text-anchor="end" font-size="15" font-weight="${i ? 400 : 700}" fill="${i ? C.ink : C.rv}">${n}</text>`;
+      s += `<rect class="hbar" x="${L}" y="${yy + 6}" width="${x(v) - L}" height="24" rx="3" fill="${col}" style="transition-delay:${i * 0.12}s"/>`;
+      s += `<text x="${x(v) + 8}" y="${yy + 23}" font-size="15" font-weight="700" fill="${i ? C.ink : C.rv}">${v.toFixed(1)}%</text>`;
+    });
+    abl.innerHTML = s + '</svg>';
   }
 
   // ---------- simulation gallery ----------
@@ -71,16 +128,18 @@
       { k: 'casa_drawer', t: 'Open drawer', i: 'Open the right drawer.', sq: 1 },
       { k: 'casa_toaster', t: 'Close toaster oven door', i: 'Close the toaster oven door.', sq: 1 },
     ],
-    pol: [
-      { k: 'pol_food', t: 'Bus food into a bowl', i: 'Put all the foods in the bowl.' },
-    ],
+    pol: [{ k: 'pol_food', t: 'Bus food into a bowl', i: 'Put all the foods in the bowl.' }],
   };
   const CAP = { dojo: 'One camera view, real time.', casa: 'One camera view, 1.4× speed.', pol: 'One camera view, 1.4× speed.' };
   const gal = document.getElementById('gallery'), galcap = document.getElementById('galcap');
+  const vio = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+  }), { threshold: 0.3 });
   function showTab(name) {
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     gal.innerHTML = GAL[name].map(c =>
-      `<div class="realgrid"><div class="rowh">${c.t}<small>“${c.i}”</small></div>` +
+      `<div class="vgrid"><div class="rowh">${c.t}<small>“${c.i}”</small></div>` +
       [['single', 'no', '✗ failure'], ['k5', 'ok', '✓ success'], ['astra', 'ok', '✓ success']].map(([m, b, l]) =>
         `<div class="tile${c.sq ? ' sq' : ''}"><video class="auto" muted loop playsinline preload="none" poster="static/poster/sim_${c.k}_${m}.jpg" src="static/video/sim_${c.k}_${m}.mp4"></video><span class="badge ${b}">${l}</span></div>`).join('') +
       '</div>').join('');
@@ -88,33 +147,15 @@
     gal.querySelectorAll('video.auto').forEach(v => vio.observe(v));
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
-
-  // ---------- lazy autoplay: play when visible, pause when not; diagrams restart from the top ----------
-  const vio = new IntersectionObserver(es => es.forEach(e => {
-    const v = e.target;
-    if (e.isIntersecting) {
-      if (v.preload === 'none') { v.preload = 'auto'; }
-      if (v.classList.contains('restart') && !v.dataset.seen) { v.currentTime = 0; v.dataset.seen = 1; }
-      v.play().catch(() => {});
-    } else { v.pause(); if (v.classList.contains('restart')) delete v.dataset.seen; }
-  }), { threshold: 0.35 });
-  document.querySelectorAll('video.auto').forEach(v => vio.observe(v));
   if (gal) showTab('dojo');
+  document.querySelectorAll('video.auto').forEach(v => vio.observe(v));
 
   // ---------- reveal on scroll ----------
-  const rio = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('in');
-    e.target.querySelectorAll('.count').forEach(countUp);
-    rio.unobserve(e.target);
-  }), { threshold: 0.2 });
-  document.querySelectorAll('.rv-in').forEach(el => rio.observe(el));
+  const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: 0.15 });
+  document.querySelectorAll('.rv-in').forEach(n => rio.observe(n));
 
   // ---------- BibTeX copy ----------
   const btn = document.querySelector('.copy');
-  if (btn) btn.addEventListener('click', () => {
-    navigator.clipboard.writeText(document.querySelector('pre.bib code').textContent).then(() => {
-      btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1500);
-    });
-  });
+  if (btn) btn.addEventListener('click', () => navigator.clipboard.writeText(document.querySelector('pre.bib code').textContent)
+    .then(() => { btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1500); }));
 })();
