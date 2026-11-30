@@ -144,7 +144,7 @@
       { k: 'pol_scissors', t: 'Scissors into container', i: 'Put the scissor into the large container.' },
     ],
   };
-  const CAP = { dojo: 'One camera view, real time.', casa: 'One camera view, 1.4× speed.', pol: 'One camera view, 1.4× speed.' };
+  const CAP = { dojo: 'One camera view; base speed: real time.', casa: 'One camera view; base speed: 1.4×.', pol: 'One camera view; base speed: 1.4×.' };
   const gal = document.getElementById('gallery'), galcap = document.getElementById('galcap');
   const vio = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target;
@@ -164,14 +164,22 @@
     });
     const start = async () => {
       clearTimeout(timer); running = true;
-      tiles.forEach(t => t.classList.remove('done'));
+      tiles.forEach(t => t.classList.remove('done', 'ok', 'no'));
       await Promise.all(vids.map(ready));
       if (!seen || !row.isConnected) { running = false; return; }
-      vids.forEach(v => { v.currentTime = 0; });
+      // one common length per row (the middle of the three); each clip is sped up or slowed down to fit it
+      const ds = vids.map(v => v.duration || 1), T = [...ds].sort((a, b) => a - b)[Math.floor(ds.length / 2)];
+      vids.forEach((v, i) => {
+        const r = Math.min(4, Math.max(0.25, ds[i] / T));
+        v.defaultPlaybackRate = r; v.playbackRate = r; v.currentTime = 0;
+        let chip = tiles[i].querySelector('.rate');
+        if (!chip) { chip = document.createElement('span'); chip.className = 'rate'; tiles[i].appendChild(chip); }
+        chip.textContent = (Math.round(r * 10) / 10).toFixed(1) + '×';
+      });
       vids.forEach(v => v.play().catch(() => {}));
     };
     vids.forEach((v, i) => v.addEventListener('ended', () => {
-      tiles[i].classList.add('done');
+      tiles[i].classList.add('done', tiles[i].querySelector('.badge.ok') ? 'ok' : 'no');
       if (tiles.every(t => t.classList.contains('done'))) timer = setTimeout(() => { if (seen && row.isConnected) start(); }, PAUSE);
     }));
     new IntersectionObserver(es => es.forEach(e => {
@@ -188,7 +196,7 @@
       [['single', 'no', '✗ failure'], ['k5', 'ok', '✓ success'], ['astra', 'ok', '✓ success']].map(([m, b, l]) =>
         `<div class="tile${c.sq ? ' sq' : ''}"><video class="sv" muted playsinline preload="none" poster="static/poster/sim_${c.k}_${m}.jpg" src="static/video/sim_${c.k}_${m}.mp4"></video><span class="badge ${b}">${l}</span></div>`).join('') +
       '</div>').join('');
-    galcap.textContent = 'The three runs of a row start together; each stops on its last frame with its outcome, and the row restarts a few seconds after the longest run ends. ' + CAP[name];
+    galcap.textContent = 'Each clip is sped up or slowed down (rate shown on the clip, relative to the base speed) so that the three runs of a row start and end together; the outcome is marked on the clip’s frame at the end, and the row restarts after a short pause. ' + CAP[name];
     gal.querySelectorAll('.vgrid.sync').forEach(syncRow);
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));

@@ -187,11 +187,14 @@ table.t tr.tot td { font-weight: 700; color: var(--ink); border-bottom: 0; }
 .tile.sq video { aspect-ratio: 1 / 1; }
 .tile .badge { position: absolute; left: 8px; bottom: 8px; border-radius: 6px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; color: #fff; }
 .badge.ok { background: var(--green); } .badge.no { background: var(--red); }
-/* synced rows: no outcome while a run plays; when it ends the frame dims and the outcome stamps in */
-.sync .tile::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.34); opacity: 0; transition: opacity .4s ease; pointer-events: none; }
-.sync .tile.done::after { opacity: 1; }
-.sync .tile .badge { left: 50%; top: 50%; bottom: auto; z-index: 1; padding: 6px 18px; border-radius: 999px; font-size: 16px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.25); opacity: 0; transform: translate(-50%, -50%) scale(.6); transition: opacity .25s ease, transform .45s cubic-bezier(.2,1.5,.4,1); }
-.sync .tile.done .badge { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+/* synced rows: no outcome while a run plays; when it ends, the clip gets a coloured frame and the
+   outcome label pops in at the bottom-left corner, leaving the picture itself uncovered */
+.sync .tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 0 transparent; transition: box-shadow .35s ease; pointer-events: none; }
+.sync .tile.done.ok::after { box-shadow: inset 0 0 0 4px var(--green); }
+.sync .tile.done.no::after { box-shadow: inset 0 0 0 4px var(--red); }
+.sync .tile .badge { z-index: 1; left: 10px; bottom: 10px; font-size: 13.5px; padding: 2px 11px; opacity: 0; transform: translateY(8px) scale(.85); transform-origin: left bottom; transition: opacity .25s ease, transform .4s cubic-bezier(.2,1.5,.4,1); }
+.sync .tile.done .badge { opacity: 1; transform: none; }
+.sync .tile .rate { position: absolute; right: 8px; top: 8px; z-index: 1; padding: 1px 8px; border-radius: 6px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---------- takeover walkthrough ---------- */
 .walk { display: grid; grid-template-columns: 1.5fr 1fr; gap: 52px; align-items: center; margin-top: 40px; }
@@ -250,7 +253,8 @@ footer p { margin: 0 0 8px; }
   .takeaway { font-size: 17.5px; margin-top: 52px; }
   .vgrid .colh { font-size: 12px; }
   .tile .badge { font-size: 10.5px; padding: 0 6px; left: 5px; bottom: 5px; }
-  .sync .tile .badge { font-size: 12px; padding: 3px 10px; left: 50%; bottom: auto; }
+  .sync .tile .badge { font-size: 11px; padding: 0 6px; left: 6px; bottom: 6px; }
+  .sync .tile.done.ok::after, .sync .tile.done.no::after { box-shadow: inset 0 0 0 3px var(--green); } .sync .tile.done.no::after { box-shadow: inset 0 0 0 3px var(--red); }
   .chips button { font-size: 12.5px; padding: 5px 11px; }
   .fig { overflow-x: auto; -webkit-overflow-scrolling: touch; } .fig svg { min-width: 720px; }
   table.t { font-size: 13px; } table.t th, table.t td { padding: 7px 8px; }
