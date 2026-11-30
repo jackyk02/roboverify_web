@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://roboverify.github.io/static/img/overview_poster.png">
   <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="static/css/style.css?v=20261201i">
+  <link rel="stylesheet" href="static/css/style.css?v=20261201j">
 </head>
 <body>
 
@@ -457,6 +457,7 @@
   </div>
   <div class="wide" style="margin-top:64px">
     <div class="vgrid vhead"><div class="corner"></div><div class="colh ds">Single</div><div class="colh rv">RoboVerify</div><div class="colh as">Astra</div></div>
+    <div class="syncgroup">
     <div class="vgrid sync">
     <div class="rowh">Build roof</div>
     <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_roof_single.jpg" src="static/video/real_roof_single.mp4"></video><span class="badge no">✗ failure</span></div>
@@ -475,7 +476,8 @@
     <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_scissors_ours.jpg" src="static/video/real_scissors_ours.mp4"></video><span class="badge ok">✓ success</span></div>
     <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_scissors_astra.jpg" src="static/video/real_scissors_astra.mp4"></video><span class="badge ok">✓ success</span></div>
   </div>
-    <p class="cap">The three runs of a row are time-scaled to start and end together; their outcomes are marked at the end. Overhead camera, pauses while the model thinks cut; the Astra basket run is from the front camera.</p>
+    </div>
+    <p class="cap">Every clip is time-scaled to the same length, so all runs start and end together; their outcomes are marked at the end. Overhead camera, pauses while the model thinks cut; the Astra basket run is from the front camera.</p>
   </div>
 </section>
 
@@ -507,6 +509,6 @@
 </footer>
 </div>
 
-<script src="static/js/main.js?v=20261201i"></script>
+<script src="static/js/main.js?v=20261201j"></script>
 </body>
 </html>

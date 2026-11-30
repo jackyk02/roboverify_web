@@ -151,10 +151,11 @@
     if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
   }), { threshold: 0.3 });
 
-  // ---------- synced rows: the three runs of a row start together, end together on their last motion
-  //            frame (a held end frame baked into a clip, data-hold seconds, is not counted), freeze
-  //            together with their outcomes for PAUSE ms, and restart together ----------
-  const PAUSE = 2600;
+  // ---------- synced groups: every clip in a group (all rows on screen) is time-scaled to the same
+  //            length CLIP, so all start together, end together on their last motion frame (a held end
+  //            frame baked into a clip, data-hold seconds, is not counted), freeze together with their
+  //            outcomes for PAUSE ms, and restart together ----------
+  const PAUSE = 2600, CLIP = 8;
   function syncRow(row) {
     const tiles = [...row.querySelectorAll('.tile')], vids = tiles.map(t => t.querySelector('video'));
     let timer = null, raf = 0, running = false, seen = false;
@@ -169,14 +170,14 @@
       tiles.forEach(t => t.classList.remove('done', 'ok', 'no'));
       await Promise.all(vids.map(ready));
       if (!seen || !row.isConnected) { running = false; return; }
-      // motion length of each clip; the row plays for T, the middle of the three, and each clip's rate makes it fit
+      // motion length of each clip; every clip plays for the same length T, its rate set to fit
       const ends = vids.map(v => Math.max(0.2, (v.duration || 1) - (+v.dataset.hold || 0)));
-      const T = [...ends].sort((x, y) => x - y)[Math.floor(ends.length / 2)];
-      vids.forEach((v, i) => { const r = Math.min(4, Math.max(0.25, ends[i] / T)); v.defaultPlaybackRate = r; v.playbackRate = r; v.currentTime = 0; });
+      const T = CLIP;
+      vids.forEach((v, i) => { const r = Math.min(8, Math.max(0.25, ends[i] / T)); v.defaultPlaybackRate = r; v.playbackRate = r; v.currentTime = 0; });
       await Promise.all(vids.map(v => v.play().catch(() => {})));
       const t0 = performance.now();
       const tick = now => {
-        if (!running) return;
+        if (!running || !row.isConnected) return;
         if ((now - t0) / 1000 >= T) {
           // the shared clock ends the row: every clip stops on its last motion frame at the same moment
           vids.forEach((v, i) => { v.pause(); v.currentTime = Math.max(0, ends[i] - 0.05); });
@@ -192,18 +193,18 @@
       seen = e.isIntersecting;
       if (seen && !running) start();
       if (!seen) stopAll();
-    }), { threshold: 0.35 }).observe(row);
+    }), { threshold: 0.12 }).observe(row);
   }
-  document.querySelectorAll('#real .vgrid.sync').forEach(syncRow);
+  document.querySelectorAll('#real .syncgroup').forEach(syncRow);
   function showTab(name) {
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    gal.innerHTML = GAL[name].map(c =>
+    gal.innerHTML = '<div class="syncgroup">' + GAL[name].map(c =>
       `<div class="vgrid sync"><div class="rowh">${c.t}<small>“${c.i}”</small></div>` +
       [['single', 'no', '✗ failure'], ['k5', 'ok', '✓ success'], ['astra', 'ok', '✓ success']].map(([m, b, l]) =>
         `<div class="tile${c.sq ? ' sq' : ''}"><video class="sv" data-hold="1.5" muted playsinline preload="none" poster="static/poster/sim_${c.k}_${m}.jpg" src="static/video/sim_${c.k}_${m}.mp4"></video><span class="badge ${b}">${l}</span></div>`).join('') +
-      '</div>').join('');
-    galcap.textContent = 'The three runs of a row are time-scaled to start and end together; their outcomes are marked at the end. ' + CAP[name];
-    gal.querySelectorAll('.vgrid.sync').forEach(syncRow);
+      '</div>').join('') + '</div>';
+    galcap.textContent = 'Every clip is time-scaled to the same length, so all runs start and end together; their outcomes are marked at the end. ' + CAP[name];
+    gal.querySelectorAll('.syncgroup').forEach(syncRow);
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   if (gal) showTab('dojo');

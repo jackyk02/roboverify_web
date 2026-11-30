@@ -175,7 +175,8 @@ table.t tr.tot td { font-weight: 700; color: var(--ink); border-bottom: 0; }
 .tab:hover { color: var(--ink); }
 .tab.on { background: var(--ink); color: #fff; box-shadow: none; }
 .vgrid { display: grid; grid-template-columns: 170px repeat(3, 1fr); gap: 12px; align-items: center; }
-.vgrid + .vgrid, #gallery .vgrid + .vgrid { margin-top: 16px; }
+.vgrid + .vgrid, .syncgroup .vgrid + .vgrid { margin-top: 16px; }
+.vhead + .syncgroup { margin-top: 0; }
 .vhead { margin-bottom: 12px; }
 .vgrid .colh { font-weight: 700; font-size: 14.5px; padding-bottom: 4px; border-bottom: 3px solid; }
 .colh.ds { border-color: var(--ds); color: var(--dsd); } .colh.rv { border-color: var(--red); color: var(--red); } .colh.as { border-color: var(--as); color: var(--as); }
