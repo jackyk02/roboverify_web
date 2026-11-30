@@ -13,7 +13,7 @@
     else if (i === 6) { const g = el('g', { class: 'blink' }, cs); el('circle', { cx: x, cy: 98, r: 16, fill: C.rv }, g); const t = el('text', { x, y: 104, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: '#fff' }, g); t.textContent = '✗'; }
     else el('circle', { cx: x, cy: 98, r: 11, fill: '#fff', stroke: '#e4e4e4', 'stroke-width': 2, 'stroke-dasharray': '3 3' }, cs);
   });
-  if (cr) xs.forEach((x, i) => el('circle', { class: 'k', cx: x, cy: 206, r: 13, fill: '#fff', stroke: C.rv, 'stroke-width': 3, style: `animation-delay:${i * 0.28}s` }, cr));
+  if (cr) xs.forEach((x, i) => el('circle', { class: 'k', cx: x, cy: 206, r: 13, fill: '#fff', stroke: cr.dataset.col || C.rv, 'stroke-width': 3, style: `animation-delay:${i * 0.28}s` }, cr));
 
   // ---------- hover / tap highlights on the round diagram ----------
   document.querySelectorAll('.hl-fig').forEach(fig => {
@@ -46,13 +46,14 @@
     [1, 10, 20, 30, 40].forEach(n => { const t = el('text', { x: X(n), y: H - B + 22, 'text-anchor': 'middle', 'font-size': 13, fill: C.mut }, svg); t.textContent = n; });
     const xl = el('text', { x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 13.5, fill: C.mut }, svg); xl.textContent = 'rounds per recovery, n';
     const curve = q => { let d = ''; for (let n = 1; n <= N; n++) d += (n === 1 ? 'M' : 'L') + X(n).toFixed(1) + ',' + Y(Math.pow(q, n)).toFixed(1); return d; };
-    el('path', { d: curve(0.943), fill: 'none', stroke: C.dsd, 'stroke-width': 3 }, svg);
-    el('path', { d: curve(0.983), fill: 'none', stroke: C.rv, 'stroke-width': 3.5 }, svg);
+    const q1 = +(cp.dataset.q1 || 0.943), q2 = +(cp.dataset.q2 || 0.983);
+    el('path', { d: curve(q1), fill: 'none', stroke: C.ds, 'stroke-width': 3 }, svg);
+    el('path', { d: curve(q2), fill: 'none', stroke: C.as, 'stroke-width': 3.5 }, svg);
     const guide = el('line', { y1: T, y2: H - B, stroke: '#bdbdbd', 'stroke-dasharray': '4 4' }, svg);
-    const d1 = el('circle', { r: 6.5, fill: C.dsd }, svg), d2 = el('circle', { r: 7, fill: C.rv }, svg);
+    const d1 = el('circle', { r: 6.5, fill: C.dsd }, svg), d2 = el('circle', { r: 7, fill: C.as }, svg);
     const s = document.getElementById('nslider'), nv = document.getElementById('nval'), rs = document.getElementById('rs'), rr = document.getElementById('rr');
     const upd = () => {
-      const n = +s.value, a = Math.pow(0.943, n), b = Math.pow(0.983, n);
+      const n = +s.value, a = Math.pow(q1, n), b = Math.pow(q2, n);
       guide.setAttribute('x1', X(n)); guide.setAttribute('x2', X(n));
       d1.setAttribute('cx', X(n)); d1.setAttribute('cy', Y(a)); d2.setAttribute('cx', X(n)); d2.setAttribute('cy', Y(b));
       nv.textContent = n; rs.textContent = Math.round(a * 100) + '%'; rr.textContent = Math.round(b * 100) + '%';
@@ -62,26 +63,35 @@
 
   // ---------- bar charts ----------
   const SUITES = [
-    { name: 'RoboDojo', v: [25.0, 50.5, 55.0], c: ['$0.19', '$1.09', '$11.18'], gap: '85% of the gap · 10.3× cheaper' },
-    { name: 'RoboCasa', v: [9.4, 33.3, 38.3], c: ['$0.25', '$1.69', '$13.76'], gap: '83% of the gap · 8.1× cheaper' },
-    { name: 'PolaRiS', v: [25.8, 56.7, 64.2], c: ['$0.14', '$0.87', '$6.45'], gap: '80% of the gap · 7.4× cheaper' },
+    { name: 'RoboDojo', s: [25.0, 50.5, 55.0], c: [0.19, 1.09, 11.18], x: '10.3×', gap: '85% of the gap closed' },
+    { name: 'RoboCasa', s: [9.4, 33.3, 38.3], c: [0.25, 1.69, 13.76], x: '8.1×', gap: '83% of the gap closed' },
+    { name: 'PolaRiS', s: [25.8, 56.7, 64.2], c: [0.14, 0.87, 6.45], x: '7.4×', gap: '80% of the gap closed' },
   ];
-  function bars(vals, costs) {
-    const W = 320, H = 250, top = 28, bot = 52, max = 70, gw = (W - 20) / 3, bw = 62;
-    const y = v => top + (H - top - bot) * (1 - v / max);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
-    for (let g = 0; g <= max; g += 20) s += `<line x1="10" x2="${W - 10}" y1="${y(g)}" y2="${y(g)}" stroke="${C.grid}" stroke-width="${g ? 1 : 1.6}"/>`;
-    vals.forEach((v, i) => {
-      const cx = 10 + gw * (i + 0.5), col = [C.ds, C.rv, C.as][i];
-      s += `<rect class="bar" x="${cx - bw / 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="4" fill="${col}" style="transition-delay:${i * 0.15}s"/>`;
-      s += `<text x="${cx}" y="${y(v) - 8}" text-anchor="middle" font-size="17" font-weight="700" fill="${i === 1 ? C.rv : C.ink}">${v.toFixed(1)}%</text>`;
-      s += `<text x="${cx}" y="${H - bot + 22}" text-anchor="middle" font-size="15" font-weight="${i === 1 ? 700 : 400}" fill="${i === 1 ? C.rv : C.mut}">${costs[i]}</text>`;
-      s += `<text x="${cx}" y="${H - bot + 40}" text-anchor="middle" font-size="12" fill="${C.mut}">per episode</text>`;
-    });
+  const star = (cx, cy, r) => { let p = ''; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; p += (k ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1); } return p + 'Z'; };
+  function scatter(S) {
+    const W = 340, H = 330, L = 44, R = 12, T = 50, B = 46, lo = Math.log10(0.08), hi = Math.log10(30);
+    const X = c => L + (W - L - R) * (Math.log10(c) - lo) / (hi - lo), Y = v => T + (H - T - B) * (1 - v / 70);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${S.name}: recovery success versus cost">`;
+    s += `<defs><marker id="ar-${S.name}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${C.rv}"/></marker>
+      <marker id="ag-${S.name}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#8a8a8a"/></marker></defs>`;
+    for (let v = 0; v <= 60; v += 20) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.grid}" stroke-width="${v ? 1 : 1.6}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="${C.mut}">${v}%</text>`;
+    [0.1, 1, 10].forEach(c => { s += `<text x="${X(c)}" y="${H - B + 20}" text-anchor="middle" font-size="12" fill="${C.mut}">$${c}</text><line x1="${X(c)}" x2="${X(c)}" y1="${H - B}" y2="${H - B + 5}" stroke="#bdbdbd"/>`; });
+    s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" font-size="12.5" fill="${C.mut}">cost per episode (USD, log scale)</text>`;
+    const [x0, x1, x2] = S.c.map(X), [y0, y1, y2] = S.s.map(Y);
+    const ya = Math.min(y1, y2) - 26;
+    s += `<line x1="${x1}" y1="${y1 - 14}" x2="${x1}" y2="${ya}" stroke="#cfcfcf" stroke-dasharray="3 3"/><line x1="${x2}" y1="${y2 - 12}" x2="${x2}" y2="${ya}" stroke="#cfcfcf" stroke-dasharray="3 3"/>
+      <line x1="${x1 + 4}" y1="${ya}" x2="${x2 - 4}" y2="${ya}" stroke="#8a8a8a" stroke-width="2" marker-start="url(#ag-${S.name})" marker-end="url(#ag-${S.name})"/>
+      <text x="${(x1 + x2) / 2}" y="${ya - 8}" text-anchor="middle" font-size="14" font-weight="700" fill="${C.ink}">${S.x} cheaper</text>`;
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    s += `<line x1="${x0 + ux * 11}" y1="${y0 + uy * 11}" x2="${x1 - ux * 16}" y2="${y1 - uy * 16}" stroke="${C.rv}" stroke-width="2.6" marker-end="url(#ar-${S.name})"/>
+      <text x="${(x0 + x1) / 2 - 8}" y="${(y0 + y1) / 2 - 6}" text-anchor="end" font-size="13.5" font-weight="700" fill="${C.rv}">+${(S.s[1] - S.s[0]).toFixed(1)} pts</text>`;
+    s += `<circle cx="${x0}" cy="${y0}" r="8" fill="${C.ds}"/><text x="${x0}" y="${y0 + 24}" text-anchor="middle" font-size="12.5" fill="${C.dsd}">${S.s[0].toFixed(1)}%</text>`;
+    s += `<path d="${star(x1, y1, 14)}" fill="${C.rv}"/><text x="${x1 + 18}" y="${y1 + 5}" text-anchor="start" font-size="13" font-weight="700" fill="${C.rv}">${S.s[1].toFixed(1)}%</text>`;
+    s += `<rect x="${x2 - 8}" y="${y2 - 8}" width="16" height="16" fill="${C.as}" transform="rotate(45 ${x2} ${y2})"/><text x="${x2}" y="${y2 + 26}" text-anchor="middle" font-size="12.5" fill="${C.as}">${S.s[2].toFixed(1)}%</text>`;
     return s + '</svg>';
   }
   const charts = document.getElementById('charts');
-  if (charts) charts.innerHTML = SUITES.map(s => `<div class="chart rv-in"><h4>${s.name}</h4><div class="gap">${s.gap}</div>${bars(s.v, s.c)}</div>`).join('');
+  if (charts) charts.innerHTML = SUITES.map(S => `<div class="chart rv-in"><h4>${S.name}</h4><div class="gap">${S.gap}</div>${scatter(S)}</div>`).join('');
 
   const real = document.getElementById('realchart');
   if (real) {
@@ -149,6 +159,24 @@
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   if (gal) showTab('dojo');
   document.querySelectorAll('video.auto').forEach(v => vio.observe(v));
+
+  // ---------- takeover walkthrough: steps follow the video ----------
+  const wv = document.getElementById('walkv');
+  if (wv) {
+    const steps = [...document.querySelectorAll('#walk .wsteps li')], fill = document.querySelector('#walk .wfill');
+    const sync = () => {
+      const t = wv.currentTime, d = wv.duration || 17.36;
+      steps.forEach(li => { li.classList.toggle('on', t >= +li.dataset.t0 && t < +li.dataset.t1); li.classList.toggle('done', t >= +li.dataset.t1); });
+      fill.style.width = (100 * t / d).toFixed(2) + '%';
+      if (!wv.paused) requestAnimationFrame(sync);
+    };
+    wv.addEventListener('play', () => requestAnimationFrame(sync));
+    wv.addEventListener('seeked', sync);
+    wv.addEventListener('ended', () => setTimeout(() => { wv.currentTime = 0; wv.play().catch(() => {}); }, 1200));
+    steps.forEach(li => li.addEventListener('click', () => { wv.currentTime = +li.dataset.t0 + 0.05; wv.play().catch(() => {}); }));
+    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) wv.play().catch(() => {}); else wv.pause(); }), { threshold: 0.4 }).observe(wv);
+    sync();
+  }
 
   // ---------- reveal on scroll ----------
   const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: 0.15 });

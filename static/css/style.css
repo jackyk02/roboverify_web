@@ -145,6 +145,21 @@ table.t tr.tot td { font-weight: 700; }
 .badge.ok { background: var(--green); } .badge.no { background: var(--red); } .badge.n { background: rgba(0,0,0,.62); font-weight: 600; }
 .empty { aspect-ratio: 640 / 450; display: flex; align-items: center; justify-content: center; color: #b0b0b0; font-size: 14px; border: 1.5px dashed var(--line); border-radius: 8px; }
 
+/* ---------- takeover walkthrough ---------- */
+.walk { display: grid; grid-template-columns: 1.55fr 1fr; gap: 40px; align-items: start; margin-top: 34px; }
+.walk .tile video { aspect-ratio: 16 / 9; }
+.wbar { height: 4px; background: var(--light); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.wfill { height: 100%; width: 0; background: var(--red); }
+.wsteps { list-style: none; margin: 0; padding: 0; }
+.wsteps li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--light); cursor: pointer; opacity: .45; transition: opacity .3s; }
+.wsteps li:last-child { border-bottom: 0; }
+.wsteps li.on, .wsteps li:hover { opacity: 1; }
+.wsteps li.done { opacity: .75; }
+.wsteps .k { width: 26px; height: 26px; border-radius: 50%; background: #cfcfcf; color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-top: 2px; transition: background .3s; }
+.wsteps li.on .k, .wsteps li.done .k { background: var(--red); }
+.wsteps b { display: block; font-size: 17px; line-height: 1.3; }
+.wsteps div > span { display: block; font-size: 14.5px; color: #555; line-height: 1.45; margin-top: 3px; }
+
 /* ---------- bibtex ---------- */
 pre.bib { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 18px 4px; font-size: 14.5px; line-height: 1.55; overflow-x: auto; position: relative; font-family: Consolas, "SFMono-Regular", Menlo, monospace; margin: 0; }
 .copy { position: absolute; top: 14px; right: 4px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; padding: 5px 16px; font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; }
@@ -159,7 +174,7 @@ footer p { margin: 0 0 8px; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
-  .two, .principles { grid-template-columns: 1fr; gap: 18px; }
+  .two, .principles, .walk { grid-template-columns: 1fr; gap: 18px; }
   .charts { grid-template-columns: 1fr; }
   .vgrid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .vgrid .rowh { grid-column: 1 / -1; margin-top: 10px; }
