@@ -167,11 +167,11 @@
   // ---------- takeover walkthrough: steps follow the video ----------
   const wv = document.getElementById('walkv');
   if (wv) {
-    const steps = [...document.querySelectorAll('#walk .wsteps li')], fill = document.querySelector('#walk .wfill');
+    const steps = [...document.querySelectorAll('#walk .wsteps li')], fill = document.querySelector('#walk .wfill');  // fill is optional
     const sync = () => {
-      const t = wv.currentTime, d = wv.duration || 17.36;
+      const t = wv.currentTime, d = wv.duration || 14.6;
       steps.forEach(li => { li.classList.toggle('on', t >= +li.dataset.t0 && t < +li.dataset.t1); li.classList.toggle('done', t >= +li.dataset.t1); });
-      fill.style.width = (100 * t / d).toFixed(2) + '%';
+      if (fill) fill.style.width = (100 * t / d).toFixed(2) + '%';
       if (!wv.paused) requestAnimationFrame(sync);
     };
     wv.addEventListener('play', () => requestAnimationFrame(sync));

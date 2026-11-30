@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://roboverify.github.io/static/img/overview_poster.png">
   <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="static/css/style.css?v=20261201b">
+  <link rel="stylesheet" href="static/css/style.css?v=20261201e">
 </head>
 <body>
 
@@ -373,14 +373,12 @@
   <h3>What a takeover looks like</h3>
   <p>We run π<sub>0.5</sub> on the native tasks of each suite, using its released checkpoint. Failures are proposed automatically from the recorded object and gripper states and confirmed by human review. Each one is replayed exactly, and the agent takes over from there. It must complete the interrupted subgoal without being told what it is.</p>
   <div class="walk wide rv-in" id="walk">
-    <div class="wvid"><div class="tile"><video id="walkv" muted playsinline preload="metadata" poster="static/poster/walk_pack.jpg" src="static/video/walk_pack.mp4"></video></div>
-      <div class="wbar"><div class="wfill"></div></div></div>
+    <div class="wvid"><div class="tile"><video id="walkv" muted playsinline preload="metadata" poster="static/poster/walk_tower.jpg" src="static/video/walk_tower.mp4"></video></div></div>
     <ol class="wsteps">
-      <li data-t0="0" data-t1="8.4"><span class="k">1</span><div><b>π<sub>0.5</sub> runs the task</b><span>“Place all the objects into the box.” The released policy packs objects one by one (4× speed).</span></div></li>
-      <li data-t0="8.4" data-t1="9.76"><span class="k">2</span><div><b>The failure is found</b><span>An object ends up beside the box. Detected from recorded states, confirmed by review.</span></div></li>
-      <li data-t0="9.76" data-t1="11.26"><span class="k">3</span><div><b>Replay to the takeover state</b><span>The episode is restored exactly. The agent sees only cameras and proprioception.</span></div></li>
-      <li data-t0="11.26" data-t1="15.36"><span class="k">4</span><div><b>The agent recovers</b><span>RoboVerify takes over round by round and puts the object into the box (real time).</span></div></li>
-      <li data-t0="15.36" data-t1="99"><span class="k">5</span><div><b>Success is checked</b><span>The suite's native predicate, restricted to the interrupted subgoal.</span></div></li>
+      <li data-t0="0" data-t1="7.6"><span class="k">1</span><div><b>π<sub>0.5</sub> runs the task</b><span>“Build a tower using the wooden blocks and wooden boards.” The released policy builds the tower layer by layer.</span></div></li>
+      <li data-t0="7.6" data-t1="9.7"><span class="k">2</span><div><b>The failure is found</b><span>The block is dropped beside the tower. Detected from recorded object and gripper states, confirmed by review; the episode is replayed exactly to this state.</span></div></li>
+      <li data-t0="9.7" data-t1="13.0"><span class="k">3</span><div><b>The agent takes over</b><span>RoboVerify recovers round by round, seeing only cameras and proprioception and never told the subgoal.</span></div></li>
+      <li data-t0="13.0" data-t1="99"><span class="k">4</span><div><b>Success is checked</b><span>RoboDojo's support check for that layer: the block rests on the tower and is released.</span></div></li>
     </ol>
   </div>
 
@@ -509,6 +507,6 @@
 </footer>
 </div>
 
-<script src="static/js/main.js?v=20261201d"></script>
+<script src="static/js/main.js?v=20261201e"></script>
 </body>
 </html>
