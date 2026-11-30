@@ -9,7 +9,7 @@
   <meta property="og:description" content="Training-free self-verification lets a cheaper model recover robot failures almost as often as a frontier agent, at a fraction of the cost.">
   <meta property="og:image" content="https://roboverify.github.io/static/img/overview_poster.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/style.css?v=20261130">
 </head>
 <body>
 <div class="wrap">
@@ -135,7 +135,36 @@
     <p>Judging is easier than generating: picking a correct action from a few concrete candidates is easier than producing one in a single attempt. RoboVerify uses this to raise the reliability of every single decision, with the same cheaper model, no separate verifier, and no training.</p>
   </div>
 
-  <h3><span class="n">2.1</span>One sample vs. five samples and self-verification</h3>
+  <h3><span class="n">2.1</span>The recovery agent</h3>
+  <div class="col">
+    <p>When the policy fails, a multimodal language model with tool access takes over. In each round it receives the task, the history, and the current state, reasons on its own, calls perception and geometry tools to measure the scene, and outputs one structured action; the controller executes it for several control steps and returns the new observation. Every agent we compare, with or without RoboVerify, uses this same harness.</p>
+  </div>
+  <div class="fig rv-in">
+    <svg viewBox="0 0 1000 470" role="img" aria-label="Recovery harness: observation, LLM agent with six tools, action, controller loop">
+      <path class="edge flow" d="M232,250 L320,250" stroke-width="2.5" fill="none"/>
+      <path class="edge flow" d="M690,250 L770,250" stroke-width="2.5" fill="none"/>
+      <path class="edge flow" d="M870,312 L870,430 L130,430 L130,314" stroke-width="2.5" fill="none"/>
+      <circle r="7" fill="#c8293a"><animateMotion dur="6s" repeatCount="indefinite" path="M232,250 L320,250 M690,250 L770,250 M870,312 L870,430 L130,430 L130,314"/></circle>
+      <g class="node"><rect x="30" y="188" width="200" height="124" rx="14"/></g>
+      <g transform="translate(70,204) scale(1.417)" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.6"/></g><g transform="translate(128,204) scale(1.417)" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h8M8 21v-5l5-6 5 3"/><circle cx="8" cy="16" r="1.6"/><circle cx="13" cy="10" r="1.6"/><path d="M18 13l2-3M18 13l3 1"/></g>
+      <text x="130" y="270" text-anchor="middle" font-size="17" font-weight="700">Observation</text>
+      <text x="130" y="292" text-anchor="middle" font-size="13" fill="#6b6b6b">RGB-D views · proprioception</text>
+      <g class="node key"><rect x="322" y="40" width="366" height="372" rx="16"/></g>
+      <g transform="translate(452,52) scale(1.250)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 12h4"/></g>
+      <text x="490" y="74" font-size="18" font-weight="700">LLM agent</text>
+      <text x="505" y="106" text-anchor="middle" font-size="13" fill="#6b6b6b">reasons, calls tools, returns one action</text>
+      <g class="tool"><rect x="345" y="128" width="155" height="74" rx="10" style="animation-delay:0.0s"/><g transform="translate(357,140) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.5"/></g><text x="391" y="158" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">measure_pixels</text><text x="357" y="188" font-size="12.5" fill="#6b6b6b">pixels → 3D points</text></g><g class="tool"><rect x="510" y="128" width="155" height="74" rx="10" style="animation-delay:1.2s"/><g transform="translate(522,140) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M7 16.5L16.5 8M12.5 8h4v4"/></g><text x="556" y="158" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">vector_between</text><text x="522" y="188" font-size="12.5" fill="#6b6b6b">3D vectors</text></g><g class="tool"><rect x="345" y="214" width="155" height="74" rx="10" style="animation-delay:2.4s"/><g transform="translate(357,226) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M7 8h10M7 8v9M17 8v9M7 17l2 3M17 17l-2 3"/><rect x="10" y="13" width="4" height="5" rx="1"/></g><text x="391" y="244" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">propose_grasps</text><text x="357" y="274" font-size="12.5" fill="#6b6b6b">grasp poses</text></g><g class="tool"><rect x="510" y="214" width="155" height="74" rx="10" style="animation-delay:3.5999999999999996s"/><g transform="translate(522,226) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18V5M6 18h13M6 18l-3 3"/><path d="M6 5l-2 2.5M6 5l2 2.5M19 18l-2.5-2M19 18l-2.5 2"/></g><text x="556" y="244" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">pose_from_contact</text><text x="522" y="274" font-size="12.5" fill="#6b6b6b">contact → EE pose</text></g><g class="tool"><rect x="345" y="300" width="155" height="74" rx="10" style="animation-delay:4.8s"/><g transform="translate(357,312) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v9M17 4v9M7 13l2 4h6l2-4M7 4h10"/><path d="M5 21h14M5 19.5v3M19 19.5v3"/></g><text x="391" y="330" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">grasp_geometry</text><text x="357" y="360" font-size="12.5" fill="#6b6b6b">gripper axes, aperture</text></g><g class="tool"><rect x="510" y="300" width="155" height="74" rx="10" style="animation-delay:6.0s"/><g transform="translate(522,312) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></g><text x="556" y="330" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">read_history</text><text x="522" y="360" font-size="12.5" fill="#6b6b6b">execution history</text></g>
+      <g class="node"><rect x="772" y="188" width="200" height="124" rx="14"/></g>
+      <g transform="translate(818,204) scale(1.417)" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></g><g transform="translate(886,204) scale(1.417)" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M7 8h10M7 8v9M17 8v9M7 17l2 3M17 17l-2 3"/><rect x="10" y="13" width="4" height="5" rx="1"/></g>
+      <text x="872" y="270" text-anchor="middle" font-size="17" font-weight="700">Action</text>
+      <text x="872" y="292" text-anchor="middle" font-size="13" fill="#6b6b6b">EE targets · gripper commands</text>
+      <rect x="392" y="414" width="226" height="32" rx="16" fill="#fff"/>
+      <g transform="translate(402,419) scale(0.917)" fill="none" stroke="#6b6b6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></g>
+      <text x="430" y="436" font-size="13.5" fill="#6b6b6b">controller executes, then repeat</text>
+    </svg>
+  </div>
+
+  <h3><span class="n">2.2</span>One sample vs. five samples and self-verification</h3>
   <div class="fig rv-in">
     <svg viewBox="0 0 1000 420" role="img" aria-label="Single sample executes its one action; RoboVerify samples five candidates, verifies them with the same model, and executes the chosen one">
       <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
@@ -186,7 +215,7 @@
     <p>A single-sample agent calls its tools, generates one action, and executes it. RoboVerify draws <b>K = 5 candidates</b> in parallel from the same model and the same state; each is an independent tool-using generation, parsed into an executable action. The <b>same model then verifies them</b> in a fresh context and chooses one, which is executed without modification. The candidates are branches of the same conversation, so their shared prefix is served from the prompt cache (98–99% of input tokens), and verification accounts for only 15–16% of the cost.</p>
   </div>
 
-  <h3><span class="n">2.2</span>How the model verifies itself</h3>
+  <h3><span class="n">2.3</span>How the model verifies itself</h3>
   <div class="col">
     <p>A model that judges its own outputs by their explanations tends to be persuaded by them. RoboVerify grounds verification in evidence the candidates cannot talk their way around: code-computed geometry and measurements pooled across all samples.</p>
   </div>
@@ -344,35 +373,6 @@
     </div>
   </div>
 
-  <h3>One harness for every agent</h3>
-  <div class="col">
-    <p>All agents, with or without RoboVerify, run in the same tool-using harness. In each round, the agent receives the task, the history, and the current state, calls perception and geometry tools to measure the scene, and outputs one structured action; the controller executes it and returns the new observation.</p>
-  </div>
-  <div class="fig rv-in">
-    <svg viewBox="0 0 1000 470" role="img" aria-label="Recovery harness: observation, LLM agent with six tools, action, controller loop">
-      <path class="edge flow" d="M232,250 L320,250" stroke-width="2.5" fill="none"/>
-      <path class="edge flow" d="M690,250 L770,250" stroke-width="2.5" fill="none"/>
-      <path class="edge flow" d="M870,312 L870,430 L130,430 L130,314" stroke-width="2.5" fill="none"/>
-      <circle r="7" fill="#c8293a"><animateMotion dur="6s" repeatCount="indefinite" path="M232,250 L320,250 M690,250 L770,250 M870,312 L870,430 L130,430 L130,314"/></circle>
-      <g class="node"><rect x="30" y="188" width="200" height="124" rx="14"/></g>
-      <g transform="translate(70,204) scale(1.417)" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.6"/></g><g transform="translate(128,204) scale(1.417)" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h8M8 21v-5l5-6 5 3"/><circle cx="8" cy="16" r="1.6"/><circle cx="13" cy="10" r="1.6"/><path d="M18 13l2-3M18 13l3 1"/></g>
-      <text x="130" y="270" text-anchor="middle" font-size="17" font-weight="700">Observation</text>
-      <text x="130" y="292" text-anchor="middle" font-size="13" fill="#6b6b6b">RGB-D views · proprioception</text>
-      <g class="node key"><rect x="322" y="40" width="366" height="372" rx="16"/></g>
-      <g transform="translate(452,52) scale(1.250)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 12h4"/></g>
-      <text x="490" y="74" font-size="18" font-weight="700">LLM agent</text>
-      <text x="505" y="106" text-anchor="middle" font-size="13" fill="#6b6b6b">reasons, calls tools, returns one action</text>
-      <g class="tool"><rect x="345" y="128" width="155" height="74" rx="10" style="animation-delay:0.0s"/><g transform="translate(357,140) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.5"/></g><text x="391" y="158" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">measure_pixels</text><text x="357" y="188" font-size="12.5" fill="#6b6b6b">pixels → 3D points</text></g><g class="tool"><rect x="510" y="128" width="155" height="74" rx="10" style="animation-delay:1.2s"/><g transform="translate(522,140) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M7 16.5L16.5 8M12.5 8h4v4"/></g><text x="556" y="158" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">vector_between</text><text x="522" y="188" font-size="12.5" fill="#6b6b6b">3D vectors</text></g><g class="tool"><rect x="345" y="214" width="155" height="74" rx="10" style="animation-delay:2.4s"/><g transform="translate(357,226) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M7 8h10M7 8v9M17 8v9M7 17l2 3M17 17l-2 3"/><rect x="10" y="13" width="4" height="5" rx="1"/></g><text x="391" y="244" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">propose_grasps</text><text x="357" y="274" font-size="12.5" fill="#6b6b6b">grasp poses</text></g><g class="tool"><rect x="510" y="214" width="155" height="74" rx="10" style="animation-delay:3.5999999999999996s"/><g transform="translate(522,226) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18V5M6 18h13M6 18l-3 3"/><path d="M6 5l-2 2.5M6 5l2 2.5M19 18l-2.5-2M19 18l-2.5 2"/></g><text x="556" y="244" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">pose_from_contact</text><text x="522" y="274" font-size="12.5" fill="#6b6b6b">contact → EE pose</text></g><g class="tool"><rect x="345" y="300" width="155" height="74" rx="10" style="animation-delay:4.8s"/><g transform="translate(357,312) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v9M17 4v9M7 13l2 4h6l2-4M7 4h10"/><path d="M5 21h14M5 19.5v3M19 19.5v3"/></g><text x="391" y="330" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">grasp_geometry</text><text x="357" y="360" font-size="12.5" fill="#6b6b6b">gripper axes, aperture</text></g><g class="tool"><rect x="510" y="300" width="155" height="74" rx="10" style="animation-delay:6.0s"/><g transform="translate(522,312) scale(1.083)" fill="none" stroke="#c8293a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></g><text x="556" y="330" font-size="12.5" font-family="Consolas, Menlo, monospace" font-weight="700">read_history</text><text x="522" y="360" font-size="12.5" fill="#6b6b6b">execution history</text></g>
-      <g class="node"><rect x="772" y="188" width="200" height="124" rx="14"/></g>
-      <g transform="translate(818,204) scale(1.417)" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></g><g transform="translate(886,204) scale(1.417)" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M7 8h10M7 8v9M17 8v9M7 17l2 3M17 17l-2 3"/><rect x="10" y="13" width="4" height="5" rx="1"/></g>
-      <text x="872" y="270" text-anchor="middle" font-size="17" font-weight="700">Action</text>
-      <text x="872" y="292" text-anchor="middle" font-size="13" fill="#6b6b6b">EE targets · gripper commands</text>
-      <rect x="392" y="414" width="226" height="32" rx="16" fill="#fff"/>
-      <g transform="translate(402,419) scale(0.917)" fill="none" stroke="#6b6b6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></g>
-      <text x="430" y="436" font-size="13.5" fill="#6b6b6b">controller executes, then repeat</text>
-    </svg>
-  </div>
-
   <h3>Main results: most of the gap closed, at a fraction of the cost</h3>
   <div class="col">
     <p>Three agents share the harness, controller, and budget: <b>Single</b> (DeepSeek-V4.1-Flash, one candidate), <b class="red">RoboVerify</b> (the same model, K&nbsp;=&nbsp;5, grounded self-verification), and <b>Astra</b> (GPT-6 Astra, the frontier agent).</p>
@@ -478,6 +478,6 @@
 </footer>
 </div>
 
-<script src="static/js/main.js"></script>
+<script src="static/js/main.js?v=20261130"></script>
 </body>
 </html>
