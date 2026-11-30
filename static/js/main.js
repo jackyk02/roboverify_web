@@ -144,48 +144,54 @@
       { k: 'pol_scissors', t: 'Scissors into container', i: 'Put the scissor into the large container.' },
     ],
   };
-  const CAP = { dojo: 'One camera view; base speed: real time.', casa: 'One camera view; base speed: 1.4×.', pol: 'One camera view; base speed: 1.4×.' };
+  const CAP = { dojo: 'One camera view.', casa: 'One camera view.', pol: 'One camera view.' };
   const gal = document.getElementById('gallery'), galcap = document.getElementById('galcap');
   const vio = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target;
     if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
   }), { threshold: 0.3 });
 
-  // ---------- synced rows: the three runs start together, each ends on its outcome stamp,
-  //            and the row restarts PAUSE ms after the longest run has ended ----------
+  // ---------- synced rows: the three runs of a row start together, end together on their last motion
+  //            frame (a held end frame baked into a clip, data-hold seconds, is not counted), freeze
+  //            together with their outcomes for PAUSE ms, and restart together ----------
   const PAUSE = 2600;
   function syncRow(row) {
     const tiles = [...row.querySelectorAll('.tile')], vids = tiles.map(t => t.querySelector('video'));
-    let timer = null, running = false, seen = false;
+    let timer = null, raf = 0, running = false, seen = false;
     const ready = v => new Promise(res => {
       if (v.readyState >= 3) return res();
       v.addEventListener('canplay', res, { once: true });
       if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
     });
+    const stopAll = () => { clearTimeout(timer); cancelAnimationFrame(raf); running = false; vids.forEach(v => v.pause()); };
     const start = async () => {
-      clearTimeout(timer); running = true;
+      stopAll(); running = true;
       tiles.forEach(t => t.classList.remove('done', 'ok', 'no'));
       await Promise.all(vids.map(ready));
       if (!seen || !row.isConnected) { running = false; return; }
-      // one common length per row (the middle of the three); each clip is sped up or slowed down to fit it
-      const ds = vids.map(v => v.duration || 1), T = [...ds].sort((a, b) => a - b)[Math.floor(ds.length / 2)];
-      vids.forEach((v, i) => {
-        const r = Math.min(4, Math.max(0.25, ds[i] / T));
-        v.defaultPlaybackRate = r; v.playbackRate = r; v.currentTime = 0;
-        let chip = tiles[i].querySelector('.rate');
-        if (!chip) { chip = document.createElement('span'); chip.className = 'rate'; tiles[i].appendChild(chip); }
-        chip.textContent = (Math.round(r * 10) / 10).toFixed(1) + '×';
-      });
-      vids.forEach(v => v.play().catch(() => {}));
+      // motion length of each clip; the row plays for T, the middle of the three, and each clip's rate makes it fit
+      const ends = vids.map(v => Math.max(0.2, (v.duration || 1) - (+v.dataset.hold || 0)));
+      const T = [...ends].sort((x, y) => x - y)[Math.floor(ends.length / 2)];
+      vids.forEach((v, i) => { const r = Math.min(4, Math.max(0.25, ends[i] / T)); v.defaultPlaybackRate = r; v.playbackRate = r; v.currentTime = 0; });
+      await Promise.all(vids.map(v => v.play().catch(() => {})));
+      const t0 = performance.now();
+      const tick = now => {
+        if (!running) return;
+        if ((now - t0) / 1000 >= T) {
+          // the shared clock ends the row: every clip stops on its last motion frame at the same moment
+          vids.forEach((v, i) => { v.pause(); v.currentTime = Math.max(0, ends[i] - 0.05); });
+          tiles.forEach(t => t.classList.add('done', t.querySelector('.badge.ok') ? 'ok' : 'no'));
+          timer = setTimeout(() => { if (seen && row.isConnected) start(); }, PAUSE);
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
     };
-    vids.forEach((v, i) => v.addEventListener('ended', () => {
-      tiles[i].classList.add('done', tiles[i].querySelector('.badge.ok') ? 'ok' : 'no');
-      if (tiles.every(t => t.classList.contains('done'))) timer = setTimeout(() => { if (seen && row.isConnected) start(); }, PAUSE);
-    }));
     new IntersectionObserver(es => es.forEach(e => {
       seen = e.isIntersecting;
       if (seen && !running) start();
-      if (!seen) { clearTimeout(timer); running = false; vids.forEach(v => v.pause()); }
+      if (!seen) stopAll();
     }), { threshold: 0.35 }).observe(row);
   }
   document.querySelectorAll('#real .vgrid.sync').forEach(syncRow);
@@ -194,9 +200,9 @@
     gal.innerHTML = GAL[name].map(c =>
       `<div class="vgrid sync"><div class="rowh">${c.t}<small>“${c.i}”</small></div>` +
       [['single', 'no', '✗ failure'], ['k5', 'ok', '✓ success'], ['astra', 'ok', '✓ success']].map(([m, b, l]) =>
-        `<div class="tile${c.sq ? ' sq' : ''}"><video class="sv" muted playsinline preload="none" poster="static/poster/sim_${c.k}_${m}.jpg" src="static/video/sim_${c.k}_${m}.mp4"></video><span class="badge ${b}">${l}</span></div>`).join('') +
+        `<div class="tile${c.sq ? ' sq' : ''}"><video class="sv" data-hold="1.5" muted playsinline preload="none" poster="static/poster/sim_${c.k}_${m}.jpg" src="static/video/sim_${c.k}_${m}.mp4"></video><span class="badge ${b}">${l}</span></div>`).join('') +
       '</div>').join('');
-    galcap.textContent = 'Each clip is sped up or slowed down (rate shown on the clip, relative to the base speed) so that the three runs of a row start and end together; the outcome is marked on the clip’s frame at the end, and the row restarts after a short pause. ' + CAP[name];
+    galcap.textContent = 'The three runs of a row are time-scaled to start and end together; their outcomes are marked at the end. ' + CAP[name];
     gal.querySelectorAll('.vgrid.sync').forEach(syncRow);
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
