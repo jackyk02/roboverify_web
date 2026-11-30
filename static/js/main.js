@@ -201,9 +201,9 @@
     gal.innerHTML = '<div class="syncgroup">' + GAL[name].map(c =>
       `<div class="vgrid sync"><div class="rowh">${c.t}<small>“${c.i}”</small></div>` +
       [['single', 'no', '✗ failure'], ['k5', 'ok', '✓ success'], ['astra', 'ok', '✓ success']].map(([m, b, l]) =>
-        `<div class="tile${c.sq ? ' sq' : ''}"><video class="sv" data-hold="1.5" muted playsinline preload="none" poster="static/poster/sim_${c.k}_${m}.jpg" src="static/video/sim_${c.k}_${m}.mp4"></video><span class="badge ${b}">${l}</span></div>`).join('') +
+        `<div class="tile${c.sq ? ' sq' : ''}"><video class="sv" muted playsinline preload="none" poster="static/poster/sim_${c.k}_${m}.jpg" src="static/video/sim_${c.k}_${m}.mp4"></video><span class="badge ${b}">${l}</span></div>`).join('') +
       '</div>').join('') + '</div>';
-    galcap.textContent = 'Every clip is time-scaled to the same length, so all runs start and end together; their outcomes are marked at the end. ' + CAP[name];
+    galcap.textContent = 'Every clip runs from the takeover to the end of the run, time-scaled to the same 8 s, so all runs start and end together; their outcomes are marked at the end. ' + CAP[name];
     gal.querySelectorAll('.syncgroup').forEach(syncRow);
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
