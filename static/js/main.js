@@ -139,7 +139,10 @@
       { k: 'casa_drawer', t: 'Open drawer', i: 'Open the right drawer.', sq: 1 },
       { k: 'casa_toaster', t: 'Close toaster oven door', i: 'Close the toaster oven door.', sq: 1 },
     ],
-    pol: [{ k: 'pol_food', t: 'Bus food into a bowl', i: 'Put all the foods in the bowl.' }],
+    pol: [
+      { k: 'pol_food', t: 'Bus food into a bowl', i: 'Put all the foods in the bowl.' },
+      { k: 'pol_tape', t: 'Tape into container', i: 'Put the tape into the container.' },
+    ],
   };
   const CAP = { dojo: 'One camera view, real time.', casa: 'One camera view, 1.4× speed.', pol: 'One camera view, 1.4× speed.' };
   const gal = document.getElementById('gallery'), galcap = document.getElementById('galcap');
