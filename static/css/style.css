@@ -89,8 +89,9 @@ h4 { font-size: 17px; margin: 28px 0 8px; }
 .chips .hint { color: #9a9a9a; font-size: 14px; align-self: center; margin-left: 4px; }
 .figcap { min-height: 3.4em; color: #333; font-size: 15px; line-height: 1.55; margin: 14px 0 0; }
 .figcap b { color: var(--red); }
-.bigstats { display: flex; gap: 72px; flex-wrap: wrap; margin: 40px auto 14px; }
-.bigstats div { font-size: 14.5px; color: #444; max-width: 300px; line-height: 1.45; }
+.bigstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; max-width: 860px; margin: 44px auto 18px; align-items: start; }
+.bigstats.two-up { grid-template-columns: repeat(2, 1fr); }
+.bigstats div { font-size: 14.5px; color: #444; line-height: 1.5; }
 .bigstats b { display: block; font-size: 38px; line-height: 1.1; color: var(--red); letter-spacing: -.02em; margin-bottom: 6px; }
 
 /* ---------- principles (flat numbered list) ---------- */
@@ -191,7 +192,7 @@ footer p { margin: 0 0 8px; }
   .aff span { display: block; margin: 0; }
   .vgrid .colh { font-size: 12.5px; }
   .tile .badge { font-size: 11px; padding: 1px 6px; left: 5px; bottom: 5px; }
-  .chips button { font-size: 13.5px; padding: 5px 12px; } .bigstats { gap: 26px; } .bigstats b { font-size: 36px; }
+  .chips button { font-size: 13.5px; padding: 5px 12px; } .bigstats, .bigstats.two-up { grid-template-columns: 1fr; gap: 22px; } .bigstats b { font-size: 36px; }
   table.t { font-size: 14px; } table.t th, table.t td { padding: 7px 8px; }
   section { padding-top: 120px; } h3 { margin-top: 80px; }
   .fig { overflow-x: auto; -webkit-overflow-scrolling: touch; } .fig svg { min-width: 760px; }
