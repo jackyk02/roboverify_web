@@ -9,13 +9,24 @@
   <meta property="og:description" content="Training-free self-verification lets a cheaper model recover robot failures almost as often as a frontier agent, at a fraction of the cost.">
   <meta property="og:image" content="https://roboverify.github.io/static/img/overview_poster.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="static/css/style.css?v=20261130c">
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="static/css/style.css?v=20261201">
 </head>
 <body>
+
+<nav class="topnav" id="topnav" aria-label="Sections">
+  <div class="navin">
+    <a class="brand" href="#top">Robo<span class="red">Verify</span></a>
+    <div class="navlinks">
+      <a href="#problem">Problem</a><a href="#insight">Insight</a><a href="#method">Method</a><a href="#evaluation">Evaluation</a><a href="#real">Real robot</a><a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
 <div class="wrap">
 
 <!-- ================= HERO ================= -->
-<header class="hero">
+<header class="hero" id="top">
   <div class="logos">
     <img src="static/img/stanford.png" alt="Stanford University">
     <img class="nv" src="static/img/nvidia.png" alt="NVIDIA">
@@ -50,38 +61,48 @@
   </video>
 </div>
 
+<!-- ================= IN SHORT ================= -->
+<div class="short">
+  <p class="tldr">A cheaper model can often produce the right recovery action, but a single sample is unstable. <span class="red">RoboVerify</span> samples several candidate actions per decision and lets the same model verify them against code-computed evidence.</p>
+  <div class="keys rv-in">
+    <div class="key"><b><span class="count" data-to="83" data-dec="0">83</span>%</b><span>of the gap to GPT-6 Astra closed</span><small>recovery success on TakeOver-520</small></div>
+    <div class="key"><b><span class="count" data-to="7.4" data-dec="1">7.4</span>–<span class="count" data-to="10.3" data-dec="1">10.3</span>×</b><span>lower cost than the frontier agent</span><small>on three simulation suites</small></div>
+    <div class="key"><b><i>20.8%</i> → <span class="count" data-to="75.0" data-dec="1">75.0</span>%</b><span>success on a real robot</span><small>GPT-6 Astra: 79.2%</small></div>
+  </div>
+  <p class="pinkpill">same DeepSeek model &nbsp;·&nbsp; no extra training</p>
+</div>
+
+<main>
+
 <!-- ================= ABSTRACT ================= -->
 <section id="abstract">
-  <div class="sec-head"><h2>Abstract</h2></div>
-  <div class="col lead">
-    <p>Large language model (LLM) agents are a promising way to control robots, but frontier agents are costly.
-    A hierarchical design eases this: a vision-language-action (VLA) policy (System&nbsp;1) executes most manipulation steps, and a tool-using agent (System&nbsp;2) takes over only when it fails.
-    This cuts agent calls and latency, but each call stays costly: reliable frontier agents are expensive, while cheaper models fail far more often.
-    We find that this gap is mostly one of <em>reliability</em>, not <em>capability</em>: a cheaper model can often produce the right recovery action, but a single sample is unstable.</p>
-    <p>We introduce <b>RoboVerify</b>, a model-agnostic, training-free self-verification framework that samples several candidate actions per decision and lets the same model verify them and choose one.
-    At its core is <b>grounded self-verification</b>: the verifier judges candidates against code-computed geometric evidence pooled across samples, not their explanations.
-    To evaluate failure-time takeover, we build <b>TakeOver-520</b>, a benchmark of 520 real π<sub>0.5</sub> failures in three simulation suites (RoboDojo, RoboCasa, PolaRiS).</p>
-    <p>On TakeOver-520, RoboVerify closes <b class="red">83%</b> of the gap in recovery success between DeepSeek-V4.1-Flash and the frontier agent GPT-6 Astra, at <b class="red">7.4–10.3× lower cost</b>.
-    It also transfers to complete tasks: on a real robot, it raises success from 20.8% to <b class="red">75.0%</b>, close to the frontier agent.</p>
-  </div>
+  <div class="kicker">Abstract</div>
+  <p>Large language model (LLM) agents are a promising way to control robots, but frontier agents are costly.
+  A hierarchical design eases this: a vision-language-action (VLA) policy (System&nbsp;1) executes most manipulation steps, and a tool-using agent (System&nbsp;2) takes over only when it fails.
+  This cuts agent calls and latency, but each call stays costly: reliable frontier agents are expensive, while cheaper models fail far more often.
+  We find that this gap is mostly one of <em>reliability</em>, not <em>capability</em>: a cheaper model can often produce the right recovery action, but a single sample is unstable.</p>
+  <p>We introduce <b>RoboVerify</b>, a model-agnostic, training-free self-verification framework that samples several candidate actions per decision and lets the same model verify them and choose one.
+  At its core is <b>grounded self-verification</b>: the verifier judges candidates against code-computed geometric evidence pooled across samples, not their explanations.
+  To evaluate failure-time takeover, we build <b>TakeOver-520</b>, a benchmark of 520 real π<sub>0.5</sub> failures in three simulation suites (RoboDojo, RoboCasa, PolaRiS).</p>
+  <p>On TakeOver-520, RoboVerify closes 83% of the gap in recovery success between DeepSeek-V4.1-Flash and the frontier agent GPT-6 Astra, at 7.4–10.3× lower cost.
+  It also transfers to complete tasks: on a real robot, it raises success from 20.8% to 75.0%, close to the frontier agent.
+  These results suggest that, on some tasks, cheaper models can replace frontier models in robot control at much lower cost.</p>
 </section>
 
-<!-- ================= 1 WHY ================= -->
-<section id="why">
-  <div class="sec-head"><span class="num">1</span><h2>Why not just use a cheaper model?</h2></div>
-  <div class="col">
-    <p>A VLA policy handles routine execution, and an LLM agent takes over only when the policy fails, to diagnose the situation and recover. This limits how often the agent is called, but not what each call costs: with a frontier agent, every takeover remains expensive. Simply substituting a cheaper model does not work either: it recovers far fewer failures.</p>
+<!-- ================= 01 PROBLEM ================= -->
+<section id="problem">
+  <div class="kicker"><span>01</span>Problem</div>
+  <h2>Frontier agents are costly, and cheaper models fail</h2>
+  <p class="lead">A VLA policy handles routine execution, and an LLM agent takes over only when the policy fails, to diagnose the situation and recover. This limits how often the agent is called, but not what each call costs.</p>
+  <p>With a frontier agent, every takeover remains expensive. Simply substituting a cheaper model does not work: it recovers far fewer failures.</p>
+  <div class="stats s2 rv-in">
+    <div class="stat"><b style="color:var(--dsd)">19.8%</b><strong>DeepSeek-V4.1-Flash</strong> recovers one failure in five, at $0.14–0.25 per episode</div>
+    <div class="stat"><b style="color:var(--as)">51.4%</b><strong>GPT-6 Astra</strong> recovers half of them, at $6.45–13.76 per episode</div>
   </div>
-  <div class="bigstats two-up col rv-in">
-    <div><b style="color:var(--dsd)">19.8%</b>recovery success of <strong>DeepSeek-V4.1-Flash</strong>, at $0.14–0.25 per episode</div>
-    <div><b style="color:var(--as)">51.4%</b>recovery success of <strong>GPT-6 Astra</strong>, at $6.45–13.76 per episode</div>
-  </div>
-  <div class="col"><p class="cap">On the 520 failures of TakeOver-520. Cost is the API cost per episode at list prices, by simulation suite.</p></div>
+  <p class="cap">Recovery success on the 520 failures of TakeOver-520; API cost per episode at list prices, by simulation suite.</p>
 
   <h3>A recovery is a long chain of decisions</h3>
-  <div class="col">
-    <p>Robot control differs from typical language and coding tasks in that the agent cannot plan to the end. The outcome of each motion depends on contacts and dynamics that cannot be predicted in advance, so the agent acts in short chunks, observes the result, and decides again. Task success requires every decision along the way to be sound: a single faulty one, such as closing the gripper on nothing or knocking a block off a tower, can end the episode.</p>
-  </div>
+  <p>Robot control differs from typical language and coding tasks in that the agent cannot plan to the end. The outcome of each motion depends on contacts and dynamics that it cannot predict, so it acts in short chunks, observes the result, and decides again. A single faulty decision, such as closing the gripper on nothing or knocking a block off a tower, can end the episode.</p>
   <div class="fig rv-in">
     <svg viewBox="0 0 1000 270" role="img" aria-label="A recovery as a chain of rounds: one faulty round ends the cheaper model's recovery">
       <text x="595" y="24" text-anchor="middle" font-size="15" fill="#6b6b6b">one recovery = many rounds of observe → decide → act</text>
@@ -100,45 +121,48 @@
       <text x="580" y="256" text-anchor="middle" font-size="14" fill="#6b6b6b">more likely to get each decision right, and the advantage adds up over the rounds</text>
     </svg>
   </div>
+  <p class="takeaway">Task success requires every decision along the way to be sound.</p>
+</section>
 
-  <h3>Small differences per round compound</h3>
-  <div class="two">
+<!-- ================= 02 INSIGHT ================= -->
+<section id="insight">
+  <div class="kicker"><span>02</span>Key insight</div>
+  <h2>The gap is one of reliability, not capability</h2>
+  <p class="lead">The usual explanation is that a cheaper model lacks the spatial understanding and motion planning that a recovery needs. We argue that much of the gap lies elsewhere.</p>
+
+  <h3>Small differences per decision compound</h3>
+  <div class="two wide">
     <div>
       <p>If a round is reliable with probability <i>q</i>, a recovery that needs <i>n</i> rounds succeeds with probability</p>
       <div class="eq">P<sub>succ</sub>(n) = q<sup>n</sup></div>
-      <p>A model that is right 94% of the time per round and one that is right 98% of the time look similar on a single decision. Over a recovery of twenty rounds, one succeeds 29% of the time and the other 67%. Drag the slider to change the horizon.</p>
+      <p>A model that is right in 94% of rounds and one that is right in 98% look alike on a single decision. Over twenty rounds, one succeeds 29% of the time and the other 67%. A frontier agent is not necessarily able to do more; it is simply more likely to get each decision right.</p>
     </div>
     <div class="rv-in" id="compound">
-      <div class="legend"><span><i style="background:var(--ds)"></i>right 94% of rounds</span><span><i style="background:var(--as)"></i>right 98% of rounds</span></div>
+      <div class="legend"><span><i style="background:var(--ds)"></i>right in 94% of rounds</span><span><i style="background:var(--as)"></i>right in 98% of rounds</span></div>
       <div id="compound-plot" data-q1="0.94" data-q2="0.98"></div>
       <div class="slider"><span>rounds n</span><input type="range" min="1" max="40" value="20" id="nslider" aria-label="number of rounds"><b id="nval">20</b></div>
       <div class="readout"><span>94% per round <b id="rs" style="color:var(--dsd)">29%</b></span><span>98% per round <b id="rr" style="color:var(--as)">67%</b></span></div>
     </div>
   </div>
 
-  <h3>The gap is reliability, not capability</h3>
-  <div class="col">
-    <p>The cheaper model often understands what a recovery requires and can produce the right action, but it does not do so consistently. Asked to decide five times from the same state, it may choose different actions, and occasionally even different objects to act on.</p>
+  <h3>A single sample is a gamble</h3>
+  <p>The cheaper model often understands what a recovery requires and can produce the right action, but it does not do so consistently. Asked to decide five times from the same state, it may choose different actions, and occasionally even different objects to act on.</p>
+  <div class="stats s3 rv-in">
+    <div class="stat"><b>44.2%</b>of rounds: five samples from the same state differ substantively</div>
+    <div class="stat"><b>12.8%</b>of rounds: they do not agree on what to do at all</div>
+    <div class="stat"><b class="long">8.0 → 5.5 cm</b>error of one sample vs. the best of five, against an oracle action</div>
   </div>
-  <div class="bigstats col rv-in">
-    <div><b>44.2%</b>of rounds: five samples of DeepSeek-V4.1-Flash from the same state differ substantively</div>
-    <div><b>12.8%</b>of rounds: they do not agree on what to do at all</div>
-    <div><b>8.0 → 5.5 cm</b>error of the best of five samples vs. a single one, against an oracle action</div>
-  </div>
-  <div class="col"><p class="cap">The right action is often among several samples even when a single sample misses it. What remains is to pick it out.</p></div>
+  <p class="takeaway">The right action is often among several samples, even when a single sample misses it. What remains is to pick it out.</p>
 </section>
 
-<!-- ================= 2 METHOD ================= -->
+<!-- ================= 03 METHOD ================= -->
 <section id="method">
-  <div class="sec-head"><span class="num">2</span><h2>RoboVerify: sample, then verify itself</h2></div>
-  <div class="col">
-    <p>Judging is easier than generating: picking a correct action from a few concrete candidates is easier than producing one in a single attempt. RoboVerify uses this to raise the reliability of every single decision, with the same cheaper model, no separate verifier, and no training.</p>
-  </div>
+  <div class="kicker"><span>03</span>Method</div>
+  <h2>RoboVerify: sample five actions, then let the model verify itself</h2>
+  <p class="lead">Judging is easier than generating: picking a correct action from a few concrete candidates is easier than producing one in a single attempt. RoboVerify uses this to make every decision more reliable, with the same model, no separate verifier, and no training.</p>
 
-  <h3><span class="n">2.1</span>The recovery agent</h3>
-  <div class="col">
-    <p>When the policy fails, a multimodal language model with tool access takes over. In each round it receives the task, the history, and the current state, reasons on its own, calls perception and geometry tools to measure the scene, and outputs one structured action; the controller executes it for several control steps and returns the new observation. Every agent we compare, with or without RoboVerify, uses this same harness.</p>
-  </div>
+  <h3><span class="n">1</span>The recovery agent</h3>
+  <p>When the policy fails, a multimodal language model with tool access takes over. In each round it receives the task, the history, and the current state, calls perception and geometry tools to measure the scene, and outputs one structured action. The controller executes it and returns the new observation.</p>
   <div class="fig rv-in">
     <svg viewBox="0 0 1000 470" role="img" aria-label="Recovery harness: observation, LLM agent with six tools, action, controller loop">
       <path class="edge flow" d="M232,250 L320,250" stroke-width="2.5" fill="none"/>
@@ -164,7 +188,8 @@
     </svg>
   </div>
 
-  <h3><span class="n">2.2</span>One sample vs. five samples and self-verification</h3>
+  <h3><span class="n">2</span>One sample vs. five samples and self-verification</h3>
+  <p>A single-sample agent executes whatever it draws. RoboVerify draws <b>K = 5 candidates</b> in parallel from the same model and the same state, and the <b>same model verifies them</b> in a fresh context and chooses one, which is executed unchanged.</p>
   <div class="fig rv-in">
     <svg viewBox="0 0 1000 420" role="img" aria-label="Single sample executes its one action; RoboVerify samples five candidates, verifies them with the same model, and executes the chosen one">
       <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
@@ -211,14 +236,10 @@
       <rect class="pulse" x="546" y="315" width="128" height="40" rx="9" fill="none" stroke="#c8293a" stroke-width="2"/>
     </svg>
   </div>
-  <div class="col">
-    <p>A single-sample agent calls its tools, generates one action, and executes it. RoboVerify draws <b>K = 5 candidates</b> in parallel from the same model and the same state; each is an independent tool-using generation, parsed into an executable action. The <b>same model then verifies them</b> in a fresh context and chooses one, which is executed without modification. The candidates are branches of the same conversation, so their shared prefix is served from the prompt cache (98–99% of input tokens), and verification accounts for only 15–16% of the cost.</p>
-  </div>
+  <p class="cap">The candidates are branches of one conversation, so their shared prefix is served from the prompt cache (98–99% of input tokens). Verification accounts for 15–16% of the cost.</p>
 
-  <h3><span class="n">2.3</span>How the model verifies itself</h3>
-  <div class="col">
-    <p>A model that judges its own outputs by their explanations tends to be persuaded by them. RoboVerify grounds verification in evidence the candidates cannot talk their way around: code-computed geometry and measurements pooled across all samples.</p>
-  </div>
+  <h3><span class="n">3</span>How the model verifies itself</h3>
+  <p>A model that judges its own outputs by their explanations tends to be persuaded by them. RoboVerify grounds verification in evidence that the candidates cannot talk their way around: code-computed geometry and measurements pooled across all samples.</p>
   <div class="fig rv-in hl-fig" id="fig-round">
     <div class="chips">
       <button data-g="branch"><span class="k">1</span>Branch</button><button data-g="measure"><span class="k">2</span>Measure</button><button data-g="ground"><span class="k">3</span>Ground</button><button data-g="judge"><span class="k">4</span>Judge</button><button data-g="commit"><span class="k">5</span>Commit</button><span class="hint">hover or tap a stage</span>
@@ -302,7 +323,7 @@
         <text x="997" y="400" text-anchor="middle" font-size="13" fill="#fff">unchanged</text>
         <text x="997" y="430" text-anchor="middle" font-size="13" fill="#fff">note z<tspan dy="3" font-size="10">r</tspan><tspan dy="-3"> → next round</tspan></text></g>
     </svg>
-    <p class="figcap" data-default="&lt;b&gt;One round of RoboVerify.&lt;/b&gt; Five candidates are sampled from the same state, checked against code-computed geometry, and the same model chooses one to execute. Hover or tap a stage for details; values are illustrative."></p>
+    <p class="figcap" data-default="&lt;b&gt;One round of RoboVerify.&lt;/b&gt; Five candidates are sampled from the same state and checked against code-computed geometry; the same model chooses one to execute. Hover or tap a stage for details. Values are illustrative."></p>
     <script type="application/json">{
       "branch": "<b>Branch.</b> K = 5 candidates are sampled in parallel from the same model and the same conversation state. Each is an independent tool-using generation, parsed into an executable action before verification.",
       "measure": "<b>Measure.</b> Code pools the 3D points that all candidates measured. A candidate that misperceives an object disagrees with its siblings' measurements, which a single sample cannot reveal.",
@@ -311,80 +332,78 @@
       "commit": "<b>Commit.</b> The verifier may only choose, never rewrite: the chosen action is executed unchanged. Its branch and the subgoal note pass to the next round; the other branches are discarded."
     }</script>
   </div>
+  <div class="principles wide">
+    <div class="pr"><span class="n">1</span><div><h4>Cross-sample perception</h4><p>Code pools the 3D points that all candidates measured, so a candidate that misperceives an object disagrees with its siblings.</p></div></div>
+    <div class="pr"><span class="n">2</span><div><h4>Evidence over explanation</h4><p>The verifier judges each candidate against numbers computed by code, not against its explanation.</p></div></div>
+    <div class="pr"><span class="n">3</span><div><h4>Role separation</h4><p>It sees what each candidate proposed and measured, but not its reasoning. It may only choose, never rewrite.</p></div></div>
+    <div class="pr"><span class="n">4</span><div><h4>Intent anchoring</h4><p>Before judging, it states the interrupted subgoal and stage; the note carries to the next round.</p></div></div>
+    <div class="pr"><span class="n">5</span><div><h4>Progress over hesitation</h4><p>It prefers the candidate that continues a plan in progress over ones that only hover or re-observe.</p></div></div>
+  </div>
 
-
-  <h3>Why verification raises reliability</h3>
-  <div class="two">
+  <h3><span class="n">4</span>Why verification raises reliability</h3>
+  <div class="two wide">
     <div>
       <p>If a single sample is reliable with probability <i>p</i>, at least one of <i>K</i> candidates is reliable with probability 1 − (1 − <i>p</i>)<sup><i>K</i></sup>. A verifier that picks a reliable candidate with probability <i>σ</i> whenever one exists gives</p>
       <div class="eq">q<sub>K</sub> = σ · [1 − (1 − p)<sup>K</sup>]</div>
-      <p>Sampling raises the coverage; verification decides how much of it is realised. A random pick only gives back <i>q</i> = <i>p</i>, so all of the gain comes from a verifier that does better than chance. Fitted on our runs, RoboVerify raises the per-round reliability from 0.943 to <b class="red">0.983</b>.</p>
+      <p>Sampling raises the coverage; verification decides how much of it is realised. A random pick only gives back <i>q</i> = <i>p</i>, so the gain comes from choosing among the candidates, not from drawing more of them.</p>
     </div>
     <div class="rv-in">
       <div id="ablation"></div>
-      <p class="cap">End-to-end success on the 120 episodes of the six original RoboDojo tasks. Executing a random candidate falls back to single-sample level; without the geometric check table, success drops to 32.5%.</p>
+      <p class="cap">End-to-end success on the 120 episodes of the six original RoboDojo tasks. A random pick falls back to the single-sample level; without the geometric check table, success drops to 32.5%.</p>
     </div>
   </div>
-
-  <h3>Five principles of grounded self-verification</h3>
-  <div class="principles col">
-    <div class="pr"><span class="n">1</span><div><h4>Cross-sample perception</h4><p>Code pools the 3D points that all candidates measured, so a candidate that misperceives an object disagrees with its siblings.</p></div></div>
-    <div class="pr"><span class="n">2</span><div><h4>Evidence over explanation</h4><p>The verifier judges each candidate against numbers computed by code, which an explanation cannot talk its way around.</p></div></div>
-    <div class="pr"><span class="n">3</span><div><h4>Role separation</h4><p>It sees what each candidate proposed and measured, but not its reasoning. It may only choose, never rewrite.</p></div></div>
-    <div class="pr"><span class="n">4</span><div><h4>Intent anchoring</h4><p>Before judging, it states the interrupted subgoal and stage; the note carries to the next round and guards against switching goals.</p></div></div>
-    <div class="pr"><span class="n">5</span><div><h4>Progress over hesitation</h4><p>It prefers the candidate that continues a plan in progress and avoids candidates that only hover or re-observe.</p></div></div>
+  <div class="stats s3 rv-in">
+    <div class="stat"><b class="long">0.943 → 0.983</b>per-round reliability, single sample vs. RoboVerify</div>
+    <div class="stat"><b class="long">5.7% → 1.7%</b>failure probability per round</div>
+    <div class="stat"><b class="long">31% → 71%</b>success over a 20-round recovery</div>
   </div>
-
+  <p class="takeaway">Sampling makes the right action available, grounded verification finds it, and the gain per round compounds over the recovery.</p>
 </section>
 
-<!-- ================= 3 EVALUATION ================= -->
-<section id="results">
-  <div class="sec-head"><span class="num">3</span><h2>Evaluation</h2></div>
+<!-- ================= 04 EVALUATION ================= -->
+<section id="evaluation">
+  <div class="kicker"><span>04</span>Evaluation</div>
+  <h2>Most of the gap closed, at a fraction of the cost</h2>
+  <p class="lead">We evaluate failure-time takeover on TakeOver-520, a benchmark of 520 real failures of a pretrained π<sub>0.5</sub> policy in three simulation suites.</p>
 
-  <h3 style="margin-top:0">What a takeover looks like</h3>
-  <div class="col">
-    <p>We run π<sub>0.5</sub> on the native tasks of three simulation suites, using each suite's released checkpoint. Failure events are proposed automatically from the recorded object and gripper states and confirmed by human review. Each confirmed failure is replayed exactly, and the agent takes over from there: at the first step at which the failure is visible (<em>failure-state</em> episodes), or at the last normal state before an irrecoverable action (<em>pre-failure</em> episodes). It must complete the interrupted subgoal without being told what it is.</p>
-  </div>
-  <div class="walk rv-in" id="walk">
+  <h3>What a takeover looks like</h3>
+  <p>We run π<sub>0.5</sub> on the native tasks of each suite, using its released checkpoint. Failures are proposed automatically from the recorded object and gripper states and confirmed by human review. Each one is replayed exactly, and the agent takes over from there. It must complete the interrupted subgoal without being told what it is.</p>
+  <div class="walk wide rv-in" id="walk">
     <div class="wvid"><div class="tile"><video id="walkv" muted playsinline preload="metadata" poster="static/poster/walk_pack.jpg" src="static/video/walk_pack.mp4"></video></div>
       <div class="wbar"><div class="wfill"></div></div></div>
     <ol class="wsteps">
       <li data-t0="0" data-t1="8.4"><span class="k">1</span><div><b>π<sub>0.5</sub> runs the task</b><span>“Place all the objects into the box.” The released policy packs objects one by one (4× speed).</span></div></li>
-      <li data-t0="8.4" data-t1="9.76"><span class="k">2</span><div><b>The failure is found</b><span>An object ends up beside the box. Detected from recorded object and gripper states, confirmed by review.</span></div></li>
-      <li data-t0="9.76" data-t1="11.26"><span class="k">3</span><div><b>Replay to the takeover state</b><span>The episode is restored exactly; the agent sees only cameras and proprioception, not the subgoal.</span></div></li>
+      <li data-t0="8.4" data-t1="9.76"><span class="k">2</span><div><b>The failure is found</b><span>An object ends up beside the box. Detected from recorded states, confirmed by review.</span></div></li>
+      <li data-t0="9.76" data-t1="11.26"><span class="k">3</span><div><b>Replay to the takeover state</b><span>The episode is restored exactly. The agent sees only cameras and proprioception.</span></div></li>
       <li data-t0="11.26" data-t1="15.36"><span class="k">4</span><div><b>The agent recovers</b><span>RoboVerify takes over round by round and puts the object into the box (real time).</span></div></li>
-      <li data-t0="15.36" data-t1="99"><span class="k">5</span><div><b>Success is checked</b><span>The suite's native predicate, restricted to the interrupted subgoal: an object that was outside is now inside and released.</span></div></li>
+      <li data-t0="15.36" data-t1="99"><span class="k">5</span><div><b>Success is checked</b><span>The suite's native predicate, restricted to the interrupted subgoal.</span></div></li>
     </ol>
   </div>
 
-  <h3>TakeOver-520</h3>
-  <div class="two">
-    <div><p>The benchmark collects 520 such episodes from 35 tasks in three simulators, with single-arm and bimanual robots and tasks ranging from block stacking to articulated kitchen appliances. In every suite, the agent receives only what a real robot provides: calibrated RGB-D views and proprioception.</p></div>
-    <div class="tablewrap rv-in">
-      <table class="t">
-        <thead><tr><th class="l">Suite</th><th>Tasks</th><th>Episodes</th><th class="l">Robot · simulator</th></tr></thead>
-        <tbody>
-          <tr><td class="l"><b>RoboDojo</b></td><td>11</td><td>220</td><td class="l">two ARX X5 arms · Isaac Sim</td></tr>
-          <tr><td class="l"><b>RoboCasa</b></td><td>18</td><td>180</td><td class="l">mobile Franka · MuJoCo</td></tr>
-          <tr class="sep"><td class="l"><b>PolaRiS</b></td><td>6</td><td>120</td><td class="l">Franka · Gaussian-splat scenes</td></tr>
-          <tr class="tot"><td class="l">Total</td><td>35</td><td class="red">520</td><td></td></tr>
-        </tbody>
-      </table>
-    </div>
+  <div class="tablewrap mid rv-in" style="margin-top:56px">
+    <table class="t">
+      <thead><tr><th class="l">Suite</th><th>Tasks</th><th>Episodes</th><th class="l">Robot · simulator</th><th class="l">Examples</th></tr></thead>
+      <tbody>
+        <tr><td class="l"><b>RoboDojo</b></td><td>11</td><td>220</td><td class="l">two ARX X5 arms · Isaac Sim</td><td class="l">build a tower, pack a box, hang mugs</td></tr>
+        <tr><td class="l"><b>RoboCasa</b></td><td>18</td><td>180</td><td class="l">mobile Franka · MuJoCo</td><td class="l">doors, drawers, appliances, pick-and-place</td></tr>
+        <tr class="sep"><td class="l"><b>PolaRiS</b></td><td>6</td><td>120</td><td class="l">Franka · Gaussian-splat scenes</td><td class="l">stack blocks, bus food, scrub a pan</td></tr>
+        <tr class="tot"><td class="l">TakeOver-520</td><td>35</td><td class="red">520</td><td></td><td></td></tr>
+      </tbody>
+    </table>
   </div>
 
-  <h3>Main results: most of the gap closed, at a fraction of the cost</h3>
-  <div class="col">
-    <p>Three agents share the harness, controller, and budget: <b>Single</b> (DeepSeek-V4.1-Flash, one candidate), <b class="red">RoboVerify</b> (the same model, K&nbsp;=&nbsp;5, grounded self-verification), and <b>Astra</b> (GPT-6 Astra, the frontier agent).</p>
+  <h3>Main results</h3>
+  <p>Three agents share the harness, controller, and budget: <b>Single</b> (DeepSeek-V4.1-Flash, one candidate per round), <b class="red">RoboVerify</b> (the same model with K&nbsp;=&nbsp;5 and grounded self-verification), and <b>Astra</b> (GPT-6 Astra, the frontier agent).</p>
+  <div class="wide" style="margin-top:36px">
+    <div class="legend center">
+      <span><i style="background:var(--ds);border-radius:50%"></i>DeepSeek-V4.1-Flash, 1 sample</span>
+      <span><i style="background:var(--red);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)"></i><b class="red">RoboVerify (DeepSeek ×5)</b></span>
+      <span><i style="background:var(--as);transform:rotate(45deg) scale(.8)"></i>GPT-6 Astra</span>
+    </div>
+    <div class="charts" id="charts"></div>
   </div>
-  <div class="legend" style="margin-top:22px">
-    <span><i style="background:var(--ds);border-radius:50%"></i>DeepSeek-V4.1-Flash, 1 sample</span>
-    <span><i style="background:var(--red);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)"></i><b class="red">RoboVerify (DeepSeek ×5)</b></span>
-    <span><i style="background:var(--as);transform:rotate(45deg) scale(.8)"></i>GPT-6 Astra</span>
-  </div>
-  <div class="charts" id="charts"></div>
-  <p class="cap">Recovery success versus cost per episode (log scale). Red arrow: gain of RoboVerify over a single sample; grey double arrow: how much cheaper RoboVerify is than Astra.</p>
-  <div class="tablewrap rv-in" style="margin-top:44px">
+  <p class="cap">Recovery success versus cost per episode (log scale). Red arrow: gain of RoboVerify over a single sample. Grey double arrow: how much cheaper RoboVerify is than Astra.</p>
+  <div class="tablewrap mid rv-in" style="margin-top:48px">
   <table class="t">
     <thead><tr><th class="l">Suite</th><th class="l">Method</th><th>Recovery success (%)</th><th>Gap closed</th><th>USD / episode</th><th>USD / success</th></tr></thead>
     <tbody>
@@ -401,36 +420,42 @@
     </tbody>
   </table>
   </div>
-  <div class="col" style="margin-top:30px">
-    <p>On every suite, RoboVerify at least doubles the success of a single sample (2.0× on RoboDojo, 3.5× on RoboCasa, 2.2× on PolaRiS). The model, tools, and controller are unchanged, so the gain comes from how each decision is made, not from new capabilities. It is <b class="red">7.4–10.3× cheaper</b> than Astra, although it draws five candidates and makes one verification call per round. Episode by episode, most failures that RoboVerify recovers are also recovered by Astra.</p>
-  </div>
+  <p style="margin-top:36px">On every suite, RoboVerify at least doubles the success of a single sample (2.0× on RoboDojo, 3.5× on RoboCasa, 2.2× on PolaRiS). It is <b class="red">7.4–10.3× cheaper</b> than Astra, although it draws five candidates and makes one verification call per round. Episode by episode, most failures that RoboVerify recovers are also recovered by Astra.</p>
 
   <h3>Recoveries in simulation</h3>
-  <div class="col"><p>The same replayed π<sub>0.5</sub> failure, taken over by each agent. Videos start at the takeover.</p></div>
-  <div class="tabs" role="tablist" style="margin-top:22px">
-    <button class="tab on" data-tab="dojo">RoboDojo</button>
-    <button class="tab" data-tab="casa">RoboCasa</button>
-    <button class="tab" data-tab="pol">PolaRiS</button>
+  <p>The same replayed π<sub>0.5</sub> failure, taken over by each agent. Videos start at the takeover.</p>
+  <div class="wide" style="margin-top:28px">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="dojo">RoboDojo</button>
+      <button class="tab" data-tab="casa">RoboCasa</button>
+      <button class="tab" data-tab="pol">PolaRiS</button>
+    </div>
+    <div class="vgrid vhead"><div class="corner"></div><div class="colh ds">Single</div><div class="colh rv">RoboVerify</div><div class="colh as">Astra</div></div>
+    <div id="gallery"></div>
+    <p class="cap" id="galcap"></p>
   </div>
-  <div class="vgrid" style="margin-bottom:12px"><div class="corner"></div><div class="colh ds">Single</div><div class="colh rv">RoboVerify</div><div class="colh as">Astra</div></div>
-  <div id="gallery"></div>
-  <p class="cap" id="galcap"></p>
+  <p class="takeaway">The model, tools, and controller are unchanged: the gain comes from how each decision is made, not from new capabilities.</p>
+</section>
 
-
-  <h3>Real robot: from recovery to whole tasks</h3>
-  <div class="two">
+<!-- ================= 05 REAL ROBOT ================= -->
+<section id="real">
+  <div class="kicker"><span>05</span>Real robot</div>
+  <h2>From recovering failures to completing whole tasks</h2>
+  <p class="lead">On a bimanual platform with two 6-DoF I2RT YAM arms, no π<sub>0.5</sub> policy runs first: the agent performs each task from start to finish, zero-shot.</p>
+  <div class="two wide" style="margin-top:44px">
     <div>
-      <p>Two 6-DoF I2RT YAM arms with an overhead and two wrist cameras. No π<sub>0.5</sub> policy runs first: the agent performs each task from start to finish, zero-shot. <b>Build roof</b> tests placement accuracy, <b>Fold cloth</b> two-arm coordination, and <b>Tidy into basket</b> object recognition and grasp judgement.</p>
-      <p>RoboVerify raises the success rate from 20.8% with a single sample to <b class="red">75.0%</b>, close to the frontier agent's 79.2%, and improves every task, most of all cloth folding (12.5% → 87.5%).</p>
+      <p><b>Build roof</b> tests placement accuracy, <b>Fold cloth</b> two-arm coordination, and <b>Tidy into basket</b> object recognition and grasp judgement.</p>
+      <p>RoboVerify raises the success rate from 20.8% with a single sample to <b class="red">75.0%</b>, close to the frontier agent's 79.2%. It improves every task, most of all cloth folding (12.5% → 87.5%).</p>
     </div>
     <div class="rv-in" id="realwrap">
+      <div class="legend"><span><i style="background:var(--ds)"></i>Single</span><span><i style="background:var(--red)"></i><b class="red">RoboVerify</b></span><span><i style="background:var(--as)"></i>Astra</span></div>
       <div id="realchart"></div>
       <p class="cap">Success rate (%), 8 trials per task and method.</p>
     </div>
   </div>
-
-  <div class="vgrid" style="margin-top:44px"><div class="corner"></div><div class="colh ds">Single</div><div class="colh rv">RoboVerify</div><div class="colh as">Astra</div></div>
-  <div class="vgrid" style="margin-top:12px">
+  <div class="wide" style="margin-top:64px">
+    <div class="vgrid vhead"><div class="corner"></div><div class="colh ds">Single</div><div class="colh rv">RoboVerify</div><div class="colh as">Astra</div></div>
+    <div class="vgrid">
     <div class="rowh">Build roof</div>
     <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_roof_single.jpg" src="static/video/real_roof_single.mp4"></video><span class="badge no">✗ failure</span></div>
     <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_roof_ours.jpg" src="static/video/real_roof_ours.mp4"></video><span class="badge ok">✓ success</span></div>
@@ -448,20 +473,21 @@
     <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_scissors_ours.jpg" src="static/video/real_scissors_ours.mp4"></video><span class="badge ok">✓ success</span></div>
     <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_scissors_astra.jpg" src="static/video/real_scissors_astra.mp4"></video><span class="badge ok">✓ success</span></div>
   </div>
-  <p class="cap">Overhead camera, 2× speed, pauses while the model thinks cut; the Astra basket run is from the front camera.</p>
+    <p class="cap">Overhead camera, 2× speed, pauses while the model thinks cut; the Astra basket run is from the front camera.</p>
+  </div>
 </section>
 
 <!-- ================= CONCLUSION ================= -->
 <section id="conclusion">
-  <div class="sec-head"><h2>Conclusion</h2></div>
-  <div class="col lead">
-    <p>A cheaper model is largely capable of recovering from real policy failures but is unreliable from one sample to the next. RoboVerify closes most of its gap to a frontier agent on three simulation suites and on a real robot, at 7.4–10.3× lower cost. Nothing in RoboVerify is specific to cheaper models: it may equally raise the reliability of stronger models, and as cheaper models improve, the same framework may let them match the frontier models of their time.</p>
-  </div>
+  <div class="kicker">Conclusion</div>
+  <h2>On some tasks, cheaper models can take the place of frontier models in robot control</h2>
+  <p>A cheaper model is largely capable of recovering from real policy failures, but it is unreliable from one sample to the next. RoboVerify closes most of its gap to a frontier agent on three simulation suites and on a real robot, at 7.4–10.3× lower cost.</p>
+  <p>Nothing in RoboVerify is specific to cheaper models: it may equally raise the reliability of stronger ones. And as cheaper models improve with each generation, the same framework may let them match the frontier models of their time.</p>
 </section>
 
 <!-- ================= BIBTEX ================= -->
 <section id="bibtex">
-  <div class="sec-head"><h2>BibTeX</h2></div>
+  <div class="kicker">BibTeX</div>
   <pre class="bib"><button class="copy" type="button">Copy</button><code>@article{liu2026roboverify,
   title   = {RoboVerify: A Self-Verification Framework for Agentic Robotics},
   author  = {Liu, Yize and Kwok, Jacky and Hong, Yining and Pabon, Luis and Dao, Jadelynn
@@ -471,6 +497,7 @@
   year    = {2026}
 }</code></pre>
 </section>
+</main>
 
 <footer>
   <p>We thank the members of the Stanford Autonomous Systems Lab, Stanford Scaling Intelligence Lab, Stanford Geometric Computation Group, and Stanford Vision and Learning Lab for their constructive feedback and informative discussions.</p>
@@ -478,6 +505,6 @@
 </footer>
 </div>
 
-<script src="static/js/main.js?v=20261130c"></script>
+<script src="static/js/main.js?v=20261201"></script>
 </body>
 </html>

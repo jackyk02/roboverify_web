@@ -1,5 +1,6 @@
 // RoboVerify project page: ambient diagram motion, hover highlights, interactive compounding plot,
-// bar charts, simulation gallery, lazy autoplay videos, reveal-on-scroll, BibTeX copy
+// cost-success plots, simulation gallery, takeover walkthrough, lazy autoplay videos, reveal-on-scroll,
+// section nav, BibTeX copy
 (() => {
   const C = { ds: '#a9a9a9', dsd: '#7a7a7a', rv: '#c8293a', as: '#3d3d3d', ink: '#1a1a1a', mut: '#6b6b6b', grid: '#e2e2e2', green: '#2e9d5b' };
   const NS = 'http://www.w3.org/2000/svg';
@@ -178,9 +179,33 @@
     sync();
   }
 
-  // ---------- reveal on scroll ----------
-  const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: 0.15 });
+  // ---------- reveal on scroll; key numbers count up once ----------
+  const countUp = n => {
+    const to = parseFloat(n.dataset.to), dec = +n.dataset.dec || 0, t0 = performance.now(), D = 1300;
+    const step = now => { const p = Math.min(1, (now - t0) / D); n.textContent = (to * (1 - Math.pow(1 - p, 3))).toFixed(dec); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    if (!still) e.target.querySelectorAll('.count').forEach(countUp);
+    rio.unobserve(e.target);
+  }), { threshold: 0.15 });
   document.querySelectorAll('.rv-in').forEach(n => rio.observe(n));
+
+  // ---------- section nav: appears after the hero, marks the current section ----------
+  const nav = document.getElementById('topnav');
+  if (nav) {
+    const links = [...nav.querySelectorAll('.navlinks a')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
+    const onScroll = () => {
+      nav.classList.toggle('show', scrollY > 420);
+      let cur = -1;
+      secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.35) cur = i; });
+      links.forEach((a, i) => a.classList.toggle('on', i === cur));
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
 
   // ---------- BibTeX copy ----------
   const btn = document.querySelector('.copy');
