@@ -141,7 +141,7 @@
     ],
     pol: [
       { k: 'pol_food', t: 'Bus food into a bowl', i: 'Put all the foods in the bowl.' },
-      { k: 'pol_tape', t: 'Tape into container', i: 'Put the tape into the container.' },
+      { k: 'pol_scissors', t: 'Scissors into container', i: 'Put the scissor into the large container.' },
     ],
   };
   const CAP = { dojo: 'One camera view, real time.', casa: 'One camera view, 1.4× speed.', pol: 'One camera view, 1.4× speed.' };
