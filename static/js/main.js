@@ -150,15 +150,46 @@
     const v = e.target;
     if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
   }), { threshold: 0.3 });
+
+  // ---------- synced rows: the three runs start together, each ends on its outcome stamp,
+  //            and the row restarts PAUSE ms after the longest run has ended ----------
+  const PAUSE = 2600;
+  function syncRow(row) {
+    const tiles = [...row.querySelectorAll('.tile')], vids = tiles.map(t => t.querySelector('video'));
+    let timer = null, running = false, seen = false;
+    const ready = v => new Promise(res => {
+      if (v.readyState >= 3) return res();
+      v.addEventListener('canplay', res, { once: true });
+      if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
+    });
+    const start = async () => {
+      clearTimeout(timer); running = true;
+      tiles.forEach(t => t.classList.remove('done'));
+      await Promise.all(vids.map(ready));
+      if (!seen || !row.isConnected) { running = false; return; }
+      vids.forEach(v => { v.currentTime = 0; });
+      vids.forEach(v => v.play().catch(() => {}));
+    };
+    vids.forEach((v, i) => v.addEventListener('ended', () => {
+      tiles[i].classList.add('done');
+      if (tiles.every(t => t.classList.contains('done'))) timer = setTimeout(() => { if (seen && row.isConnected) start(); }, PAUSE);
+    }));
+    new IntersectionObserver(es => es.forEach(e => {
+      seen = e.isIntersecting;
+      if (seen && !running) start();
+      if (!seen) { clearTimeout(timer); running = false; vids.forEach(v => v.pause()); }
+    }), { threshold: 0.35 }).observe(row);
+  }
+  document.querySelectorAll('#real .vgrid.sync').forEach(syncRow);
   function showTab(name) {
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     gal.innerHTML = GAL[name].map(c =>
-      `<div class="vgrid"><div class="rowh">${c.t}<small>“${c.i}”</small></div>` +
+      `<div class="vgrid sync"><div class="rowh">${c.t}<small>“${c.i}”</small></div>` +
       [['single', 'no', '✗ failure'], ['k5', 'ok', '✓ success'], ['astra', 'ok', '✓ success']].map(([m, b, l]) =>
-        `<div class="tile${c.sq ? ' sq' : ''}"><video class="auto" muted loop playsinline preload="none" poster="static/poster/sim_${c.k}_${m}.jpg" src="static/video/sim_${c.k}_${m}.mp4"></video><span class="badge ${b}">${l}</span></div>`).join('') +
+        `<div class="tile${c.sq ? ' sq' : ''}"><video class="sv" muted playsinline preload="none" poster="static/poster/sim_${c.k}_${m}.jpg" src="static/video/sim_${c.k}_${m}.mp4"></video><span class="badge ${b}">${l}</span></div>`).join('') +
       '</div>').join('');
-    galcap.textContent = CAP[name] + ' Each clip holds its last frame briefly before looping.';
-    gal.querySelectorAll('video.auto').forEach(v => vio.observe(v));
+    galcap.textContent = 'The three runs of a row start together; each stops on its last frame with its outcome, and the row restarts a few seconds after the longest run ends. ' + CAP[name];
+    gal.querySelectorAll('.vgrid.sync').forEach(syncRow);
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   if (gal) showTab('dojo');

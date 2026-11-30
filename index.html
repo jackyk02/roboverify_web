@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://roboverify.github.io/static/img/overview_poster.png">
   <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="static/css/style.css?v=20261201e">
+  <link rel="stylesheet" href="static/css/style.css?v=20261201f">
 </head>
 <body>
 
@@ -457,25 +457,25 @@
   </div>
   <div class="wide" style="margin-top:64px">
     <div class="vgrid vhead"><div class="corner"></div><div class="colh ds">Single</div><div class="colh rv">RoboVerify</div><div class="colh as">Astra</div></div>
-    <div class="vgrid">
+    <div class="vgrid sync">
     <div class="rowh">Build roof</div>
-    <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_roof_single.jpg" src="static/video/real_roof_single.mp4"></video><span class="badge no">✗ failure</span></div>
-    <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_roof_ours.jpg" src="static/video/real_roof_ours.mp4"></video><span class="badge ok">✓ success</span></div>
-    <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_roof_astra.jpg" src="static/video/real_roof_astra.mp4"></video><span class="badge ok">✓ success</span></div>
+    <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_roof_single.jpg" src="static/video/real_roof_single.mp4"></video><span class="badge no">✗ failure</span></div>
+    <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_roof_ours.jpg" src="static/video/real_roof_ours.mp4"></video><span class="badge ok">✓ success</span></div>
+    <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_roof_astra.jpg" src="static/video/real_roof_astra.mp4"></video><span class="badge ok">✓ success</span></div>
   </div>
-  <div class="vgrid">
+  <div class="vgrid sync">
     <div class="rowh">Fold cloth</div>
-    <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_cloth_single.jpg" src="static/video/real_cloth_single.mp4"></video><span class="badge no">✗ timeout</span></div>
-    <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_cloth_ours.jpg" src="static/video/real_cloth_ours.mp4"></video><span class="badge ok">✓ success</span></div>
-    <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_cloth_astra.jpg" src="static/video/real_cloth_astra.mp4"></video><span class="badge ok">✓ success</span></div>
+    <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_cloth_single.jpg" src="static/video/real_cloth_single.mp4"></video><span class="badge no">✗ timeout</span></div>
+    <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_cloth_ours.jpg" src="static/video/real_cloth_ours.mp4"></video><span class="badge ok">✓ success</span></div>
+    <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_cloth_astra.jpg" src="static/video/real_cloth_astra.mp4"></video><span class="badge ok">✓ success</span></div>
   </div>
-  <div class="vgrid">
+  <div class="vgrid sync">
     <div class="rowh">Tidy into basket<small>“Put the scissors into the basket.”</small></div>
-    <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_scissors_single.jpg" src="static/video/real_scissors_single.mp4"></video><span class="badge no">✗ failure</span></div>
-    <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_scissors_ours.jpg" src="static/video/real_scissors_ours.mp4"></video><span class="badge ok">✓ success</span></div>
-    <div class="tile real"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_scissors_astra.jpg" src="static/video/real_scissors_astra.mp4"></video><span class="badge ok">✓ success</span></div>
+    <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_scissors_single.jpg" src="static/video/real_scissors_single.mp4"></video><span class="badge no">✗ failure</span></div>
+    <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_scissors_ours.jpg" src="static/video/real_scissors_ours.mp4"></video><span class="badge ok">✓ success</span></div>
+    <div class="tile real"><video class="sv" muted playsinline preload="none" poster="static/poster/real_scissors_astra.jpg" src="static/video/real_scissors_astra.mp4"></video><span class="badge ok">✓ success</span></div>
   </div>
-    <p class="cap">Overhead camera, 2× speed, pauses while the model thinks cut; the Astra basket run is from the front camera.</p>
+    <p class="cap">The three runs of a row start together; each stops on its last frame with its outcome, and the row restarts a few seconds after the longest run ends. Overhead camera, 2× speed, pauses while the model thinks cut; the Astra basket run is from the front camera.</p>
   </div>
 </section>
 
@@ -507,6 +507,6 @@
 </footer>
 </div>
 
-<script src="static/js/main.js?v=20261201e"></script>
+<script src="static/js/main.js?v=20261201f"></script>
 </body>
 </html>
