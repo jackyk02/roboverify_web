@@ -4,51 +4,322 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RoboVerify: A Self-Verification Framework for Agentic Robotics</title>
-  <meta name="description" content="RoboVerify: A Self-Verification Framework for Agentic Robotics">
-  <style>
-    :root { --ink: #1a1a1a; --muted: #555; --box: #f1f2f4; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; color: var(--ink); background: #fff;
-      font-family: "Helvetica Neue", Helvetica, Arial, "Noto Sans", sans-serif;
-      line-height: 1.5;
-    }
-    main { max-width: 960px; margin: 0 auto; padding: 72px 24px 64px; }
-    .hero { background: var(--box); border-radius: 18px; padding: 48px 40px; text-align: center; }
-    h1 { margin: 0 0 24px; font-size: clamp(28px, 4.2vw, 44px); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
-    .authors { margin: 0 auto 14px; max-width: 820px; font-size: 18px; font-weight: 600; }
-    .authors span { white-space: nowrap; }
-    .affiliations { margin: 0 0 6px; font-size: 16px; color: var(--muted); }
-    .affiliations span { margin: 0 10px; white-space: nowrap; }
-    .note { margin: 0; font-size: 14px; color: var(--muted); }
-    sup { font-size: 0.65em; line-height: 0; }
-    @media (max-width: 600px) { main { padding-top: 32px; } .hero { padding: 32px 20px; } .authors { font-size: 16px; } }
-  </style>
+  <meta name="description" content="RoboVerify samples several candidate actions per decision and lets the same model verify them against code-computed geometric evidence. A cheaper model closes 83% of its gap to a frontier agent at 7.4–10.3× lower cost.">
+  <meta property="og:title" content="RoboVerify: A Self-Verification Framework for Agentic Robotics">
+  <meta property="og:description" content="Training-free self-verification lets a cheaper model recover robot failures almost as often as a frontier agent, at a fraction of the cost.">
+  <meta property="og:image" content="https://roboverify.github.io/static/img/overview_poster.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
-  <main>
-    <section class="hero">
-      <h1>RoboVerify: A Self-Verification Framework for Agentic Robotics</h1>
-      <p class="authors">
-        <span>Yize Liu<sup>1,*</sup>,</span>
-        <span>Jacky Kwok<sup>1,*</sup>,</span>
-        <span>Yining Hong<sup>1</sup>,</span>
-        <span>Luis Pabon<sup>1</sup>,</span>
-        <span>Jadelynn Dao<sup>1</sup>,</span>
-        <span>Zhi Cao<sup>1,2</sup>,</span>
-        <span>Chongkai Gao<sup>1</sup>,</span>
-        <span>Yejin Choi<sup>1</sup>,</span>
-        <span>Azalia Mirhoseini<sup>1</sup>,</span>
-        <span>Leonidas Guibas<sup>1</sup>,</span>
-        <span>Marco Pavone<sup>3,1</sup></span>
-      </p>
-      <p class="affiliations">
-        <span><sup>1</sup>Stanford University</span>
-        <span><sup>2</sup>University of Michigan</span>
-        <span><sup>3</sup>NVIDIA</span>
-      </p>
-      <p class="note"><sup>*</sup>Equal contribution</p>
-    </section>
-  </main>
+
+<!-- ================= HERO ================= -->
+<div class="wrap">
+  <header class="hero">
+    <div class="logos">
+      <img src="static/img/stanford.png" alt="Stanford University">
+      <img class="nv" src="static/img/nvidia.png" alt="NVIDIA">
+    </div>
+    <h1><span>Robo</span><span class="red">Verify</span>: A Self-Verification Framework for Agentic Robotics</h1>
+
+    <div class="authors">
+      <div class="author"><img src="static/avatars/00.png" alt="">Yize Liu<sup>1,*</sup></div>
+      <div class="author"><img src="static/avatars/01.png" alt="">Jacky Kwok<sup>1,*</sup></div>
+      <div class="author"><img src="static/avatars/02.png" alt="">Yining Hong<sup>1</sup></div>
+      <div class="author"><img src="static/avatars/03.png" alt="">Luis Pabon<sup>1</sup></div>
+      <div class="author"><img src="static/avatars/04.png" alt="">Jadelynn Dao<sup>1</sup></div>
+      <div class="author"><img src="static/avatars/05.png" alt="">Zhi Cao<sup>1,2</sup></div>
+      <div class="author"><img src="static/avatars/06.png" alt="">Chongkai Gao<sup>1</sup></div>
+      <div class="author"><img src="static/avatars/07.png" alt="">Yejin Choi<sup>1</sup></div>
+      <div class="author"><img src="static/avatars/08.png" alt="">Azalia Mirhoseini<sup>1</sup></div>
+      <div class="author"><img src="static/avatars/09.png" alt="">Leonidas Guibas<sup>1</sup></div>
+      <div class="author"><img src="static/avatars/10.png" alt="">Marco Pavone<sup>3,1</sup></div>
+    </div>
+    <p class="aff"><span><sup>1</sup>Stanford University</span><span><sup>2</sup>University of Michigan</span><span><sup>3</sup>NVIDIA</span></p>
+    <p class="note"><sup>*</sup>Equal contribution</p>
+
+    <div class="links">
+      <span class="pill soon" title="Coming soon">
+        <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5"/></svg>Paper <small>(coming soon)</small></span>
+      <span class="pill soon" title="Coming soon">
+        <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>Code <small>(coming soon)</small></span>
+      <a class="pill" href="#video">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Video</a>
+      <a class="pill" href="#bibtex">
+        <svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zm3 6h8v1.6H8zm0 4h8v1.6H8zm0 4h5v1.6H8z"/></svg>BibTeX</a>
+    </div>
+  </header>
+</div>
+
+<!-- ================= VIDEO + CLAIMS ================= -->
+<section id="video" class="wrap">
+  <div class="player rv-in">
+    <video controls playsinline preload="metadata" poster="static/img/overview_poster.png">
+      <source src="static/video/overview.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="claims">
+    <div class="claim rv-in">
+      <div class="big"><span class="count" data-to="83" data-dec="0">83</span>%</div>
+      <div class="lbl">of the gap to <b>GPT-6 Astra</b> closed<small>recovery success on TakeOver-520</small></div>
+    </div>
+    <div class="claim rv-in">
+      <div class="big"><span class="count" data-to="7.4" data-dec="1">7.4</span>–<span class="count" data-to="10.3" data-dec="1">10.3</span>×</div>
+      <div class="lbl"><b class="red">lower cost</b> than the frontier agent<small>on three simulation suites</small></div>
+    </div>
+    <div class="claim rv-in">
+      <div class="big"><span class="from">20.8%</span> <span class="arr">→</span> <span class="count" data-to="75.0" data-dec="1">75.0</span>%</div>
+      <div class="lbl">success on a <b class="red">real robot</b><small>GPT-6 Astra: 79.2%</small></div>
+    </div>
+  </div>
+  <span class="pinkpill rv-in">same DeepSeek model &nbsp;·&nbsp; no extra training</span>
+</section>
+
+<!-- ================= ABSTRACT ================= -->
+<section class="wrap" id="abstract">
+  <h2>Abstract</h2>
+  <div class="abstract prose rv-in">
+    <p>Large language model (LLM) agents are a promising way to control robots, but frontier agents are costly.
+    A hierarchical design eases this: a vision-language-action (VLA) policy (System&nbsp;1) executes most manipulation steps, and a tool-using agent (System&nbsp;2) takes over only when it fails.
+    This cuts agent calls and latency, but each call stays costly: reliable frontier agents are expensive, while cheaper models fail far more often.
+    We find that this gap is mostly one of <em>reliability</em>, not <em>capability</em>: a cheaper model can often produce the right recovery action, but a single sample is unstable.</p>
+    <p>We introduce <b>RoboVerify</b>, a model-agnostic, training-free self-verification framework that samples several candidate actions per decision and lets the same model verify them and choose one.
+    At its core is <b>grounded self-verification</b>: the verifier judges candidates against code-computed geometric evidence pooled across samples, not their explanations.
+    To evaluate failure-time takeover, we build <b>TakeOver-520</b>, a benchmark of 520 real π<sub>0.5</sub> failures in three simulation suites (RoboDojo, RoboCasa, PolaRiS).</p>
+    <p>On TakeOver-520, RoboVerify closes <b class="red">83%</b> of the gap in recovery success between DeepSeek-V4.1-Flash and the frontier agent GPT-6 Astra, at <b class="red">7.4–10.3× lower cost</b>.
+    It also transfers to complete tasks: on a real robot, it raises success from 20.8% to <b class="red">75.0%</b>, close to the frontier agent.
+    These results suggest that, on some tasks, cheaper models can replace frontier models in robot control at much lower cost.</p>
+  </div>
+</section>
+
+<!-- ================= SIDE BY SIDE ================= -->
+<section class="wrap" id="compare">
+  <h2>Same model, same state, different outcome</h2>
+  <p class="sub">DeepSeek-V4.1-Flash alone versus DeepSeek-V4.1-Flash with RoboVerify. Same failure state in simulation, same task on the real robot.</p>
+
+  <div class="cmp-head"><span class="ds">DeepSeek alone</span><span class="rv">DeepSeek + RoboVerify</span></div>
+  <h3 class="center" style="margin-top:18px">Simulation · RoboDojo · <span class="mut" style="font-weight:400">“Pack objects into a box”</span></h3>
+  <div class="cmp-row rv-in">
+    <div class="tile wide"><video class="auto" muted loop playsinline preload="none" poster="static/poster/sim_dojo_pack_single.jpg" src="static/video/sim_dojo_pack_single.mp4"></video><span class="badge no">✗ failure</span></div>
+    <div class="tile wide"><video class="auto" muted loop playsinline preload="none" poster="static/poster/sim_dojo_pack_k5.jpg" src="static/video/sim_dojo_pack_k5.mp4"></video><span class="badge ok">✓ success</span></div>
+  </div>
+  <p class="cap">Both runs start from the same replayed failure of the π<sub>0.5</sub> policy.</p>
+
+  <h3 class="center" style="margin-top:40px">Real robot · <span class="mut" style="font-weight:400">“Tidy into basket”</span></h3>
+  <div class="cmp-row rv-in">
+    <div class="tile"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_scissors_single.jpg" src="static/video/real_scissors_single.mp4"></video><span class="task">Put the scissors into the basket</span><span class="badge no">✗ failure</span></div>
+    <div class="tile"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_scissors_ours.jpg" src="static/video/real_scissors_ours.mp4"></video><span class="task">Put the scissors into the basket</span><span class="badge ok">✓ success</span></div>
+  </div>
+  <div class="cmp-row rv-in">
+    <div class="tile"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_cup_single.jpg" src="static/video/real_cup_single.mp4"></video><span class="task">Put the cup into the basket</span><span class="badge no">✗ timeout</span></div>
+    <div class="tile"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_cup_ours.jpg" src="static/video/real_cup_ours.mp4"></video><span class="task">Put the cup into the basket</span><span class="badge ok">✓ success</span></div>
+  </div>
+  <p class="cap">Overhead camera, 2× speed; pauses while the model thinks are cut.</p>
+</section>
+
+<!-- ================= FRAMEWORK ================= -->
+<section class="wrap" id="framework">
+  <h2>When the policy fails, an agent takes over</h2>
+  <p class="sub">A VLA policy (System&nbsp;1) handles routine execution. When it fails, a tool-using LLM agent (System&nbsp;2) diagnoses the situation and recovers. RoboVerify makes each of the agent’s decisions more reliable.</p>
+  <div class="anim rv-in"><video class="auto restart" muted loop playsinline preload="none" poster="static/poster/anim_eval.jpg" src="static/video/anim_eval.mp4"></video></div>
+
+  <div class="simrow rv-in" style="margin-top:28px">
+    <div class="who">π<sub>0.5</sub> fails,<br><span class="red">RoboVerify</span> recovers<small>“Build a tower”, three camera views</small></div>
+    <div class="tile"><video class="auto" muted loop playsinline preload="none" poster="static/poster/sim_tower.jpg" src="static/video/sim_tower.mp4"></video><span class="badge mutd">policy at 3× speed, then the agent at 1×</span></div>
+  </div>
+</section>
+
+<!-- ================= KEY INSIGHT ================= -->
+<section class="wrap" id="insight">
+  <h2>The gap is <span class="red">reliability</span>, not capability</h2>
+  <p class="sub">A cheaper model often knows what a recovery requires, but it does not produce the right action consistently. Over the many decisions of a closed-loop recovery, small differences add up.</p>
+  <div class="anim rv-in" style="margin-bottom:22px"><video class="auto restart" muted loop playsinline preload="none" poster="static/poster/anim_rounds.jpg" src="static/video/anim_rounds.mp4"></video></div>
+  <div class="insight">
+    <div class="ibox rv-in">
+      <h4>Per-round reliability compounds</h4>
+      <p>A recovery proceeds in rounds of observing, deciding, and acting. If each round is reliable with probability <i>q</i>, a recovery that needs <i>n</i> rounds succeeds with</p>
+      <div class="eq">P<sub>succ</sub>(n) = q<sup>n</sup></div>
+      <p>so raising <i>q</i> multiplies task success by a factor exponential in the horizon. Long recoveries are where an unreliable agent fails and where a more reliable one gains the most.</p>
+    </div>
+    <div class="ibox rv-in">
+      <h4>Judging is easier than generating</h4>
+      <p>Draw <i>K</i> candidates from the same state and let a verifier choose one. With single-sample reliability <i>p</i> and verifier accuracy <i>σ</i>,</p>
+      <div class="eq">q<sub>K</sub> = σ · [1 − (1 − p)<sup>K</sup>]</div>
+      <p>Sampling raises the coverage, and verification decides how much of it is realised. A random pick only recovers <i>q</i> = <i>p</i>; the gain comes from a verifier that does better than chance.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= METHOD ================= -->
+<section class="wrap" id="method">
+  <h2>RoboVerify: sample, then verify against evidence</h2>
+  <p class="sub">At every round, one model generates K = 5 candidate actions from the same state and then verifies them to choose one to execute. No separate verifier, no training.</p>
+
+  <figure class="rv-in">
+    <div class="anim"><video class="auto restart" muted loop playsinline preload="none" poster="static/poster/anim_compare.jpg" src="static/video/anim_compare.mp4"></video></div>
+    <figcaption><b>Single sample vs. RoboVerify.</b> At each round the agent observes the scene, calls perception and geometry tools, and proposes an action. A single-sample agent executes whatever it draws; RoboVerify draws K candidates from the same state and executes the one that survives verification.</figcaption>
+  </figure>
+
+  <figure class="rv-in">
+    <div class="anim"><video class="auto restart" muted loop playsinline preload="none" poster="static/poster/anim_verify.jpg" src="static/video/anim_verify.mp4"></video></div>
+    <figcaption><b>One round of RoboVerify.</b> <i>Branch</i>: K candidates are sampled from the executed state. <i>Measure</i>: the 3D points measured by all candidates are pooled. <i>Ground</i>: code computes the geometric check table. <i>Judge</i>: the verifier, the same model in a fresh context, anchors the subgoal, checks the candidates against the table, and returns its choice. <i>Commit</i>: the chosen action is executed unchanged, and its branch and the subgoal note pass to the next round.</figcaption>
+  </figure>
+
+  <h3 class="center">Five principles of grounded self-verification</h3>
+  <div class="principles">
+    <div class="pr rv-in"><span class="n">1</span><h4>Cross-sample perception</h4><p>Code pools the 3D points that <em>all</em> candidates measured. A candidate that misperceives an object disagrees with its siblings, which a single sample cannot reveal.</p></div>
+    <div class="pr rv-in"><span class="n">2</span><h4>Evidence over explanation</h4><p>A geometric check table computed by code reports targets, displacements, gripper timing and nearest points. It only reports quantities and never decides pass or fail.</p></div>
+    <div class="pr rv-in"><span class="n">3</span><h4>Role separation</h4><p>The verifier sees each candidate’s action and measurements but not its reasoning. It may only choose, never rewrite.</p></div>
+    <div class="pr rv-in"><span class="n">4</span><h4>Intent anchoring</h4><p>Before judging, the verifier states the interrupted subgoal and the current stage. The note carries to the next round and guards against switching objects or goals.</p></div>
+    <div class="pr rv-in"><span class="n">5</span><h4>Progress over hesitation</h4><p>The verifier prefers the candidate that continues a plan in progress, and avoids candidates that only hover or re-observe when progress is possible.</p></div>
+  </div>
+
+  <p class="prose center mut" style="font-size:16px;margin-top:26px">The K branches copy the parent conversation, so its prefix is shared and served from the prompt cache: 98–99% of the input tokens of RoboVerify are cache hits. The chosen branch becomes the parent of the next round; the others are discarded.</p>
+</section>
+
+<!-- ================= BENCHMARK ================= -->
+<section class="wrap" id="benchmark">
+  <h2>TakeOver-520: a benchmark of real policy failures</h2>
+  <p class="sub">Every episode starts from an exactly replayed real failure of the suite’s released π<sub>0.5</sub> policy. The agent must complete the interrupted subgoal without being told what it is.</p>
+  <div class="suites">
+    <div class="suite rv-in"><div class="nm">RoboDojo-<span>220</span></div><div class="meta">11 bimanual tasks · Isaac Sim · two ARX X5 arms</div><p>Building a tower, packing a box, hanging mugs, pushing a T, pressing buttons by number, and more.</p></div>
+    <div class="suite rv-in"><div class="nm">RoboCasa-<span>180</span></div><div class="meta">18 kitchen tasks · MuJoCo · mobile Franka</div><p>Doors, drawers, lids, appliances, and pick-and-place between counters, cabinets, sinks and appliances.</p></div>
+    <div class="suite rv-in"><div class="nm">PolaRiS-<span>120</span></div><div class="meta">6 tabletop tasks · Gaussian-splat scenes · Franka</div><p>Stacking blocks, bussing food into a bowl, scrubbing a pan, and more, in scenes reconstructed from real environments.</p></div>
+  </div>
+  <p class="bench-total rv-in"><b>520</b> episodes · <b>35</b> tasks · <b>3</b> simulators</p>
+  <p class="prose center mut" style="font-size:16px">The agent receives only what a real robot provides: calibrated RGB-D camera views and proprioception. Failures are proposed automatically from recorded states and confirmed by human review; success is checked with each suite’s native task predicates restricted to the interrupted subgoal.</p>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section class="wrap" id="results">
+  <h2>Close to the frontier agent, at a fraction of the cost</h2>
+  <p class="sub">Recovery success on TakeOver-520. Cost is the API cost per episode at list prices.</p>
+  <div class="legend">
+    <span><i style="background:var(--ds)"></i>DeepSeek-V4.1-Flash, 1 sample</span>
+    <span><i style="background:var(--red)"></i><b class="red">+ RoboVerify (ours)</b></span>
+    <span><i style="background:var(--as)"></i>GPT-6 Astra</span>
+  </div>
+  <div class="charts" id="charts"></div>
+
+  <div class="tablewrap rv-in">
+  <table class="res">
+    <thead><tr><th>Suite</th><th>Method</th><th>Success (%)</th><th>Gap closed</th><th>USD / episode</th><th>Cheaper than Astra</th></tr></thead>
+    <tbody>
+      <tr><td>RoboDojo</td><td>DeepSeek, 1 sample</td><td>25.0</td><td>0%</td><td>0.19</td><td></td></tr>
+      <tr class="rv"><td></td><td>+ RoboVerify</td><td>50.5</td><td>85%</td><td>1.09</td><td>10.3×</td></tr>
+      <tr class="sep"><td></td><td>GPT-6 Astra</td><td>55.0</td><td>100%</td><td>11.18</td><td></td></tr>
+      <tr><td>RoboCasa</td><td>DeepSeek, 1 sample</td><td>9.4</td><td>0%</td><td>0.25</td><td></td></tr>
+      <tr class="rv"><td></td><td>+ RoboVerify</td><td>33.3</td><td>83%</td><td>1.69</td><td>8.1×</td></tr>
+      <tr class="sep"><td></td><td>GPT-6 Astra</td><td>38.3</td><td>100%</td><td>13.76</td><td></td></tr>
+      <tr><td>PolaRiS</td><td>DeepSeek, 1 sample</td><td>25.8</td><td>0%</td><td>0.14</td><td></td></tr>
+      <tr class="rv"><td></td><td>+ RoboVerify</td><td>56.7</td><td>80%</td><td>0.87</td><td>7.4×</td></tr>
+      <tr class="sep"><td></td><td>GPT-6 Astra</td><td>64.2</td><td>100%</td><td>6.45</td><td></td></tr>
+      <tr><td><b>All 520</b></td><td>DeepSeek, 1 sample</td><td>19.8</td><td>0%</td><td></td><td></td></tr>
+      <tr class="rv"><td></td><td>+ RoboVerify</td><td>46.0</td><td>83%</td><td></td><td></td></tr>
+      <tr><td></td><td>GPT-6 Astra</td><td>51.4</td><td>100%</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="prose" style="margin-top:22px">On every suite, RoboVerify at least doubles the success of a single sample (2.0× on RoboDojo, 3.5× on RoboCasa, 2.2× on PolaRiS). The model, tools and controller are the same, so the gain comes from how each decision is made, not from new capabilities. RoboVerify processes more tokens than Astra, but at a far lower price per token and with 98–99% of its input served from the prompt cache.</p>
+</section>
+
+<!-- ================= SIM GALLERY ================= -->
+<section class="wrap" id="sim">
+  <h2>Recoveries in simulation</h2>
+  <p class="sub">The same replayed π<sub>0.5</sub> failure, taken over by each agent. Videos start at the takeover.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="dojo">RoboDojo</button>
+    <button class="tab" data-tab="casa">RoboCasa</button>
+    <button class="tab" data-tab="pol">PolaRiS</button>
+  </div>
+  <div class="realgrid gal-head">
+    <div class="corner"></div>
+    <div class="colh ds">DeepSeek alone</div><div class="colh rv">+ RoboVerify</div><div class="colh as">GPT-6 Astra</div>
+  </div>
+  <div id="gallery"></div>
+  <p class="cap" id="galcap"></p>
+</section>
+
+<!-- ================= REAL ROBOT ================= -->
+<section class="wrap" id="real">
+  <h2>From recovery to whole tasks on a <span class="red">real robot</span></h2>
+  <p class="sub">Two 6-DoF I2RT YAM arms, an overhead and two wrist cameras. No π<sub>0.5</sub> policy runs first: the agent performs each task from start to finish, zero-shot.</p>
+
+  <div class="two">
+    <figure class="rv-in" style="margin:0">
+      <div class="chart" style="background:var(--box)"><h4>Success rate (%)</h4><div id="realchart"></div></div>
+    </figure>
+    <div class="rv-in">
+      <p><b>Build roof</b> places a roof block on top of two cubes and tests placement accuracy. <b>Fold cloth</b> folds a T-shirt and tests two-arm coordination. <b>Tidy into basket</b> finds the named object among several and puts it into a basket, testing recognition and grasp judgement.</p>
+      <p>RoboVerify raises the success rate from <b>20.8%</b> with a single sample to <b class="red">75.0%</b>, close to the frontier agent’s 79.2%. It improves every task, most of all cloth folding (from 12.5% to 87.5%).</p>
+    </div>
+  </div>
+
+  <div class="realgrid" style="margin-top:34px">
+    <div class="corner"></div>
+    <div class="colh ds">DeepSeek alone</div><div class="colh rv">+ RoboVerify</div><div class="colh as">GPT-6 Astra</div>
+
+    <div class="rowh">Build roof<small>placement accuracy</small></div>
+    <div class="tile rv-in"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_roof_single.jpg" src="static/video/real_roof_single.mp4"></video><span class="badge no">✗ failure</span></div>
+    <div class="tile rv-in"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_roof_ours.jpg" src="static/video/real_roof_ours.mp4"></video><span class="badge ok">✓ success</span></div>
+    <div class="tile rv-in"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_roof_astra.jpg" src="static/video/real_roof_astra.mp4"></video><span class="badge ok">✓ success</span></div>
+
+    <div class="rowh">Fold cloth<small>two-arm coordination</small></div>
+    <div class="tile rv-in"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_cloth_single.jpg" src="static/video/real_cloth_single.mp4"></video><span class="badge no">✗ timeout</span></div>
+    <div class="tile rv-in"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_cloth_ours.jpg" src="static/video/real_cloth_ours.mp4"></video><span class="badge ok">✓ success</span></div>
+    <div class="tile rv-in"><video class="auto" muted loop playsinline preload="none" poster="static/poster/real_cloth_astra.jpg" src="static/video/real_cloth_astra.mp4"></video><span class="badge ok">✓ success</span></div>
+  </div>
+  <p class="cap">Overhead camera, 2× speed; pauses while the model thinks are cut.</p>
+</section>
+
+<!-- ================= ANALYSIS ================= -->
+<section class="wrap" id="analysis">
+  <h2>Why does RoboVerify work?</h2>
+  <p class="sub">Sampling must make the right action available, verification must find it, and the gain per round must compound over the recovery.</p>
+  <div class="ana">
+    <div class="card rv-in">
+      <h4>Sampling makes the right action available</h4>
+      <p>With an oracle that knows the correct next action, the error of the best of <i>k</i> candidates falls steadily as <i>k</i> grows: five samples cut it from <span class="stat">8.0 cm</span> to <span class="stat">5.5 cm</span>, and the curve has not flattened at sixteen.</p>
+      <img src="static/img/scaling_curve.png" alt="Test-time scaling curve">
+    </div>
+    <div class="card rv-in">
+      <h4>Verification finds the right action</h4>
+      <p>Executing a random candidate lowers success from <span class="stat">44.2%</span> to 20.0%, close to a single sample (17.5%). Removing the geometric check table drops it to 32.5%. The gain comes from choosing, not from drawing more.</p>
+      <img src="static/img/ablation_selector.png" alt="Ablation of verification">
+    </div>
+    <div class="card rv-in">
+      <h4>A single sample is a gamble</h4>
+      <p>In <span class="stat">44.2%</span> of rounds the five candidates differ substantively, and in <span class="stat">12.8%</span> they do not agree on what to do at all. In a quarter of the rounds the verifier executes a substantively different action from the one a single-sample agent would take.</p>
+    </div>
+    <div class="card rv-in">
+      <h4>Gains per round compound</h4>
+      <p>The fitted per-round reliability rises from <i>q</i> = 0.943 to <span class="stat">0.983</span>, cutting the failure probability per round from 5.7% to 1.7%. Over a 20-round recovery, that is <span class="stat">31% vs. 71%</span> success.</p>
+      <img src="static/img/supp_horizon.png" alt="Success versus horizon">
+    </div>
+  </div>
+</section>
+
+<!-- ================= BIBTEX ================= -->
+<section class="wrap" id="bibtex">
+  <h2>BibTeX</h2>
+  <pre class="bib rv-in"><button class="copy" type="button">Copy</button><code>@article{liu2026roboverify,
+  title   = {RoboVerify: A Self-Verification Framework for Agentic Robotics},
+  author  = {Liu, Yize and Kwok, Jacky and Hong, Yining and Pabon, Luis and Dao, Jadelynn
+             and Cao, Zhi and Gao, Chongkai and Choi, Yejin and Mirhoseini, Azalia
+             and Guibas, Leonidas and Pavone, Marco},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="ack">We thank the members of the Stanford Autonomous Systems Lab, Stanford Scaling Intelligence Lab, Stanford Geometric Computation Group, and Stanford Vision and Learning Lab for their constructive feedback and informative discussions.</p>
+    <p style="margin:0">© 2026 The RoboVerify authors</p>
+  </div>
+</footer>
+
+<script src="static/js/main.js"></script>
 </body>
 </html>
