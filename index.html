@@ -86,7 +86,7 @@
   A hierarchical design eases this: a vision-language-action (VLA) policy (System&nbsp;1) executes most manipulation steps, and a tool-using agent (System&nbsp;2) takes over only when it fails.
   This cuts agent calls and latency, but each call stays costly: reliable frontier agents are expensive, while cheaper models fail far more often.
   We find that this gap is mostly one of <em>reliability</em>, not <em>capability</em>: a cheaper model can often produce the right recovery action, but a single sample is unstable.</p>
-  <p>We introduce <b>RoboVerify</b>, a model-agnostic, training-free self-verification framework that samples several candidate actions per decision and lets the same model verify them and choose one.
+  <p>We introduce <b>RoboVerify</b>, a model-agnostic, training-free self-verification harness that samples several candidate actions per decision and lets the same model verify them and choose one.
   At its core is <b>grounded self-verification</b>: the verifier judges candidates against code-computed geometric evidence pooled across samples, not their explanations.
   To evaluate failure-time takeover, we build <b>TakeOver-520</b>, a benchmark of 520 real π<sub>0.5</sub> failures in three simulation suites (RoboDojo, RoboCasa, PolaRiS).</p>
   <p>On TakeOver-520, RoboVerify closes 83% of the gap in recovery success between DeepSeek-V4.1-Flash and the frontier agent GPT-6 Astra, at 7.4–10.3× lower cost.
@@ -512,7 +512,7 @@
   <div class="kicker">Conclusion</div>
   <h2>On some tasks, cheaper models can take the place of frontier models in robot control</h2>
   <p>A cheaper model is largely capable of recovering from real policy failures, but it is unreliable from one sample to the next. RoboVerify closes most of its gap to a frontier agent on three simulation suites and on a real robot, at 7.4–10.3× lower cost.</p>
-  <p>Nothing in RoboVerify is specific to cheaper models: it may equally raise the reliability of stronger ones. And as cheaper models improve with each generation, the same framework may let them match the frontier models of their time.</p>
+  <p>Nothing in RoboVerify is specific to cheaper models: it may equally raise the reliability of stronger ones. And as cheaper models improve with each generation, the same harness may let them match the frontier models of their time.</p>
 </section>
 
 <!-- ================= BIBTEX ================= -->
