@@ -51,7 +51,11 @@ a.author:hover img { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--red); }
 .author sup, .aff sup, .note sup { font-size: .68em; color: var(--mut); font-weight: 400; }
 .aff { margin: 0 0 2px; color: var(--mut); font-size: 14.5px; }
 .aff span { margin: 0 12px; white-space: nowrap; }
-.note { margin: 0 0 26px; color: var(--mut); font-size: 13px; }
+.note { margin: 0 0 6px; color: var(--mut); font-size: 13px; }
+.note span { margin: 0 10px; white-space: nowrap; }
+.corr { margin: 0 0 26px; color: var(--mut); font-size: 13.5px; }
+.corr a { color: var(--red); text-decoration: none; }
+.corr a:hover { text-decoration: underline; }
 .links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; transition: background .15s; }
 .pill:hover { background: #000; }
