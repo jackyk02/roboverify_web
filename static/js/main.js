@@ -243,17 +243,59 @@
   }), { threshold: 0.15 });
   document.querySelectorAll('.rv-in').forEach(n => rio.observe(n));
 
-  // ---------- section nav: appears after the hero, marks the current section ----------
+  // ---------- section nav: always shown, marks the current section ----------
   const nav = document.getElementById('topnav');
   if (nav) {
+    nav.classList.add('show');
     const links = [...nav.querySelectorAll('.navlinks a')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
     const onScroll = () => {
-      nav.classList.toggle('show', scrollY > 420);
       let cur = -1;
       secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.35) cur = i; });
       links.forEach((a, i) => a.classList.toggle('on', i === cur));
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+
+  // ---------- side table of contents: built from sections and their h3s, marks where the reader is ----------
+  {
+    const toc = document.createElement('nav');
+    toc.className = 'toc'; toc.setAttribute('aria-label', 'Contents');
+    const ul = document.createElement('ul'), items = [];
+    const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    document.querySelectorAll('main section[id]').forEach(sec => {
+      const k = sec.querySelector('.kicker');
+      if (!k) return;
+      const add = (el, label, sub) => {
+        const li = document.createElement('li'), a = document.createElement('a');
+        if (sub) li.className = 'sub';
+        a.href = '#' + el.id; a.textContent = label;
+        li.appendChild(a); ul.appendChild(li); items.push({ el, li });
+      };
+      add(sec, [...k.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), false);
+      sec.querySelectorAll('h3').forEach(h => {
+        const label = [...h.childNodes].filter(n => !(n.classList && n.classList.contains('n'))).map(n => n.textContent).join('').trim();
+        if (!h.id) h.id = sec.id + '-' + slug(label);
+        add(h, label, true);
+      });
+    });
+    toc.appendChild(ul); document.body.appendChild(toc);
+    const onToc = () => {
+      toc.classList.toggle('show', scrollY > 420);
+      let cur = -1;
+      items.forEach((it, i) => { if (it.el.getBoundingClientRect().top < innerHeight * 0.3) cur = i; });
+      items.forEach((it, i) => it.li.classList.toggle('on', i === cur));
+    };
+    addEventListener('scroll', onToc, { passive: true }); onToc();
+  }
+
+  // ---------- overview video: autoplays muted on load; the "Video" button scrolls to it and turns sound on ----------
+  const ov = document.querySelector('#video video');
+  if (ov) {
+    ov.play().catch(() => {});
+    document.querySelectorAll('a[href="#video"]').forEach(a => a.addEventListener('click', () => {
+      ov.muted = false;
+      ov.play().catch(() => { ov.muted = true; ov.play().catch(() => {}); });
+    }));
   }
 
   // ---------- BibTeX copy ----------
